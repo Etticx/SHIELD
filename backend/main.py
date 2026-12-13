@@ -126,13 +126,13 @@ async def verify_api_key(key: str | None = Security(_api_key_header)) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Lifespan — model: XGBoost_7Features_8020_CV5.joblib (XGBoost, SMOTE 0.25)
+# Lifespan — model: RF_7Features_SMOTE050_8020_CV5.joblib (Random Forest, SMOTE 0.5)
 # check_additivity=False suppresses benign floating-point sum warnings.
 # ---------------------------------------------------------------------------
 
 # Risk bands (thesis note §1): Medium = isotonic OOF base-rate crossing,
 # High = model decision threshold. Re-derive both if the model changes.
-MEDIUM_THRESHOLD = 0.197567880153656
+MEDIUM_THRESHOLD = 0.31279188916508116
 HIGH_THRESHOLD   = 0.50
 
 
