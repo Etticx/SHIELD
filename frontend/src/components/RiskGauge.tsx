@@ -175,7 +175,7 @@ export default function RiskGauge({ result }: Props) {
         </div>
         <div className="flex justify-between text-[10px] text-brand-muted mt-1">
           <span>0% — Low</span>
-          <span>19.8% Medium</span>
+          <span>31.3% Medium</span>
           <span>50% High</span>
           <span>100%</span>
         </div>
