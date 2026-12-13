@@ -37,7 +37,7 @@ SHIELD/
 │   └── package.json
 │
 ├── model/
-│   └── rf_shield_model.joblib  # Pre-trained Random Forest model
+│   └── RF_7Features_SMOTE050_8020_CV5.joblib  # Random Forest (SMOTE 0.5, 80:20 + CV5)
 │
 ├── data/                       # Processed train/test CSVs
 ├── notebooks/                  # EDA & model development notebooks
