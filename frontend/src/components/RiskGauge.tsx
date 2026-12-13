@@ -201,7 +201,7 @@ export default function RiskGauge({ result }: Props) {
 
       {/* ── Model metadata ─────────────────────────────────────────────────── */}
       <div className="border-t border-brand-border pt-3 flex items-center justify-between text-[11px] text-brand-muted">
-        <span>XGBoost + SHAP</span>
+        <span>Random Forest + SHAP</span>
         <span className="flex items-center gap-1.5">
           Base value:{" "}
           <span className="font-mono text-brand-subtext">{shap_base_value.toFixed(4)}</span>
