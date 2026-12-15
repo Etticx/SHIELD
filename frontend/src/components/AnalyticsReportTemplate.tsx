@@ -11,7 +11,7 @@
 // =============================================================================
 
 import { forwardRef } from "react";
-import type { LogEntry } from "@/lib/types";
+import { healthLabel, isDistressed, type LogEntry } from "@/lib/types";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -308,12 +308,12 @@ const AnalyticsReportTemplate = forwardRef<HTMLDivElement, AnalyticsReportProps>
               sub="Cumulative loan amounts"
             />
             <KpiTile
-              label="High Risk Rate"
+              label="Distressed Rate"
               value={pct(highRiskCount, totalCount)}
               sub={`${highRiskCount} of ${totalCount} evaluations`}
             />
             <KpiTile
-              label="Low Risk Rate"
+              label="Healthy Rate"
               value={pct(lowRiskCount, totalCount)}
               sub={`${lowRiskCount} of ${totalCount} evaluations`}
             />
@@ -350,15 +350,15 @@ const AnalyticsReportTemplate = forwardRef<HTMLDivElement, AnalyticsReportProps>
             <tbody>
               {[
                 {
-                  label: "High Risk",
+                  label: "Financially Distressed",
                   count: highRiskCount,
-                  logs: recentLogs.filter((l) => l.risk_classification === "High Risk"),
+                  logs: recentLogs.filter((l) => isDistressed(l.risk_classification)),
                   all: props.recentLogs, // used for avg — note: only recent 5 passed, label accordingly
                 },
                 {
-                  label: "Low Risk",
+                  label: "Financially Healthy",
                   count: lowRiskCount,
-                  logs: recentLogs.filter((l) => l.risk_classification === "Low Risk"),
+                  logs: recentLogs.filter((l) => !isDistressed(l.risk_classification)),
                   all: props.recentLogs,
                 },
               ].map((row, i) => {
@@ -446,17 +446,17 @@ const AnalyticsReportTemplate = forwardRef<HTMLDivElement, AnalyticsReportProps>
                       <span style={{
                         display: "inline-block",
                         padding: "1px 6px",
-                        border: `1px solid ${log.risk_classification === "High Risk" ? "#FCA5A5" : "#86EFAC"}`,
+                        border: `1px solid ${isDistressed(log.risk_classification) ? "#FCA5A5" : "#86EFAC"}`,
                         borderRadius: "2px",
-                        background: log.risk_classification === "High Risk" ? "#FEF2F2" : "#F0FDF4",
-                        color: log.risk_classification === "High Risk" ? "#991B1B" : "#166534",
+                        background: isDistressed(log.risk_classification) ? "#FEF2F2" : "#F0FDF4",
+                        color: isDistressed(log.risk_classification) ? "#991B1B" : "#166534",
                         fontSize: "8px",
                         fontWeight: 700,
                         textTransform: "uppercase",
                         letterSpacing: "0.06em",
                         whiteSpace: "nowrap",
                       }}>
-                        {log.risk_classification}
+                        {healthLabel(log.risk_classification)}
                       </span>
                     </td>
                   </tr>
