@@ -1,6 +1,6 @@
 """Raw accounting-ratio experiment; deliberately does not guess dataset encoding."""
 import math
-import pandas as pd
+import numpy as np
 
 FEATURES = [
     "Net Income to Stockholder's Equity", "Net Income to Total Assets",
@@ -21,15 +21,27 @@ def calculate_features(net_income, total_assets, total_liabilities, equity, reta
         raise ValueError('The calculated ratios exceed the supported numeric range.')
     return dict(zip(FEATURES, ratios))
 
+THRESHOLD = 0.5
+
+
+def classify(probability):
+    """Binary verdict used throughout SHIELD: distressed at or above the 0.5 decision threshold."""
+    return 'Financially Distressed' if probability >= THRESHOLD else 'Financially Healthy'
+
+
+def model_input(features):
+    """One float32 row in the training column order; the model was fitted on a bare float32 array."""
+    return np.array([[features[name] for name in FEATURES]], dtype=np.float32)
+
+
 def run_prediction(model, features):
-    names = list(model.feature_names_in_)
-    if len(names) != 7 or {str(n).strip() for n in names} != set(FEATURES):
-        raise ValueError('The experimental model must expect exactly the seven accounting features.')
-    frame = pd.DataFrame([[features[str(n).strip()] for n in names]], columns=names)
-    probability = float(model.predict_proba(frame)[0][list(model.classes_).index(1)])
+    if getattr(model, 'n_features_in_', len(FEATURES)) != len(FEATURES):
+        raise ValueError('The model must expect exactly the seven accounting features.')
+    row = model_input(features)
+    probability = float(model.predict_proba(row)[0][list(model.classes_).index(1)])
     if not math.isfinite(probability) or not 0 <= probability <= 1:
         raise ValueError('The model returned an invalid score.')
-    return {'bankruptcy_score': probability, 'prediction': 'Bankrupt' if probability >= 0.5 else 'Not Bankrupt',
-            'threshold': 0.5, 'features_sent': dict(zip(names, frame.iloc[0].tolist())),
+    return {'bankruptcy_score': probability, 'prediction': classify(probability),
+            'threshold': THRESHOLD, 'features_sent': dict(zip(FEATURES, row[0].tolist())),
             'experimental': True, 'representation': 'Raw fractions; no scaling or clipping',
             'notice': 'Experimental response to raw ratios. Dataset encoding is unverified; this score is not a validated bankruptcy probability.'}
