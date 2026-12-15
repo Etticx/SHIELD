@@ -37,7 +37,7 @@ SHIELD/
 │   └── package.json
 │
 ├── model/
-│   └── rf_shield_model.joblib  # Pre-trained Random Forest model
+│   └── RandomForest_7Features_8020_CV5_SMOTE050.joblib  # Random Forest (SMOTE 0.50, 80:20 + CV5)
 │
 ├── data/                       # Processed train/test CSVs
 ├── notebooks/                  # EDA & model development notebooks
@@ -121,18 +121,18 @@ npm run dev
 {
   "probability": 0.042,
   "probability_pct": 4.2,
-  "classification": "Low Risk",
+  "classification": "Financially Healthy",
   "is_high_risk": false,
-  "shap_base_value": -1.8234,
+  "shap_base_value": 0.333029,
   "shap_features": [
-    { "label": "Debt Ratio %", "value": 0.1114, "shap_value": -0.312, "direction": "protective" },
+    { "label": "Debt ratio %", "value": 0.1114, "shap_value": -0.0712, "direction": "protective" },
     ...
   ],
   "advisory": {
-    "tone": "Low Risk. The SME appears financially healthy...",
+    "tone": "Financially Healthy. The model does not predict financial distress...",
     "tone_level": "low",
     "risk_drivers": [],
-    "protective_factors": [{ "label": "Net Worth / Assets", "shap_value": -0.44 }],
+    "protective_factors": [{ "label": "Net worth/Assets", "shap_value": -0.0654 }],
     "recommendation": "The financial profile supports a favourable loan consideration..."
   }
 }

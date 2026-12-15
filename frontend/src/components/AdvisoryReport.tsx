@@ -3,7 +3,7 @@
 // =============================================================================
 // SHIELD — AdvisoryReport Component
 // Renders the structured advisory from the /ratios-predict response:
-//   • Tone banner (colour-coded by risk level) with LLM explanation
+//   • Tone banner (green healthy / red distressed) with LLM explanation
 //   • Risk drivers table
 //   • Protective factors table
 //   • Recommendation block (structured action list)
@@ -13,7 +13,6 @@ import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
 import {
   AlertCircle,
-  Info,
   CheckCircle,
   TrendingUp,
   TrendingDown,
@@ -28,7 +27,7 @@ interface Props {
 
 type ToneLevel = AdvisoryReportType["tone_level"];
 
-// Each risk level maps to a colour scheme + a Lucide icon component
+// Each verdict maps to a colour scheme + a Lucide icon component
 const TONE_CONFIG: Record<
   ToneLevel,
   {
@@ -47,17 +46,8 @@ const TONE_CONFIG: Record<
     text: "text-risk-high",
     subtext: "text-risk-high/80",
     divider: "border-risk-high/20",
-    label: "High Risk",
+    label: "Financially Distressed",
     Icon: AlertCircle,
-  },
-  medium: {
-    bg: "bg-[rgba(234,179,8,0.06)]",
-    border: "border-yellow-500/30",
-    text: "text-yellow-400",
-    subtext: "text-yellow-400/80",
-    divider: "border-yellow-500/20",
-    label: "Medium Risk",
-    Icon: Info,
   },
   low: {
     bg: "bg-risk-lowBg",
@@ -65,7 +55,7 @@ const TONE_CONFIG: Record<
     text: "text-risk-low",
     subtext: "text-risk-low/80",
     divider: "border-risk-low/20",
-    label: "Low Risk",
+    label: "Financially Healthy",
     Icon: CheckCircle,
   },
 };

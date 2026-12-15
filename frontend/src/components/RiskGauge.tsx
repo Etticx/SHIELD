@@ -1,13 +1,13 @@
 "use client";
 
 // =============================================================================
-// SHIELD — RiskGauge Component  (3-band classification, set by backend)
+// SHIELD — RiskGauge Component  (Healthy / Distressed verdict)
 // =============================================================================
 
 import { useMemo } from "react";
 import clsx from "clsx";
 
-import type { PredictionResponse } from "@/lib/types";
+import { isDistressed, type PredictionResponse } from "@/lib/types";
 import InfoTooltip from "@/components/InfoTooltip";
 
 interface Props {
@@ -15,24 +15,18 @@ interface Props {
 }
 
 // ---------------------------------------------------------------------------
-// 3-band helpers — band comes from the backend so cut-points live in one place
+// Binary helpers — Healthy below 0.5, Distressed at or above
 // ---------------------------------------------------------------------------
-type Tier = "low" | "medium" | "high";
-
-const TIER_OF: Record<PredictionResponse["classification"], Tier> = {
-  "Low Risk": "low", "Medium Risk": "medium", "High Risk": "high",
-};
+type Tier = "low" | "high";
 
 function gaugeColor(tier: Tier): string {
   switch (tier) {
     case "high": return "#DC2626";   // red
-    case "medium": return "#CA8A04";   // yellow
     case "low": return "#16A34A";   // green
   }
 }
 
 const TIER_CONFIG: Record<Tier, {
-  label: string;          // banner label
   health: string;         // "Financially Healthy" | "Financially Distressed"
   badgeBg: string;
   badgeText: string;
@@ -40,23 +34,13 @@ const TIER_CONFIG: Record<Tier, {
   cardLabel: string;      // left confidence card label
 }> = {
   low: {
-    label: "LOW RISK",
     health: "Financially Healthy",
     badgeBg: "bg-risk-lowBg",
     badgeText: "text-risk-low",
     badgeBorder: "border-risk-low/30",
     cardLabel: "Healthy",
   },
-  medium: {
-    label: "MEDIUM RISK",
-    health: "Review Advised",
-    badgeBg: "bg-risk-moderateBg",
-    badgeText: "text-risk-moderate",
-    badgeBorder: "border-risk-moderate/30",
-    cardLabel: "At Risk",
-  },
   high: {
-    label: "HIGH RISK",
     health: "Financially Distressed",
     badgeBg: "bg-risk-criticalBg",
     badgeText: "text-risk-critical",
@@ -68,7 +52,7 @@ const TIER_CONFIG: Record<Tier, {
 export default function RiskGauge({ result }: Props) {
   const { probability_pct, shap_base_value, classification } = result;
 
-  const tier = TIER_OF[classification] ?? "low";
+  const tier: Tier = isDistressed(classification) ? "high" : "low";
   const color = useMemo(() => gaugeColor(tier), [tier]);
   const config = TIER_CONFIG[tier];
 
@@ -150,7 +134,7 @@ export default function RiskGauge({ result }: Props) {
         config.badgeText,
         config.badgeBorder,
       )}>
-        <span>{config.health} — {config.label}</span>
+        <span>{config.health}</span>
       </div>
 
       {/* ── Probability bar ────────────────────────────────────────────────── */}
@@ -169,14 +153,13 @@ export default function RiskGauge({ result }: Props) {
             className="h-full rounded-full transition-all duration-700"
             style={{
               width: `${probability_pct}%`,
-              background: "linear-gradient(90deg, #16A34A, #CA8A04, #DC2626)",
+              background: "linear-gradient(90deg, #16A34A, #DC2626)",
             }}
           />
         </div>
         <div className="flex justify-between text-[10px] text-brand-muted mt-1">
-          <span>0% — Low</span>
-          <span>19.8% Medium</span>
-          <span>50% High</span>
+          <span>0%</span>
+          <span>50% — Distressed threshold</span>
           <span>100%</span>
         </div>
       </div>
@@ -201,13 +184,13 @@ export default function RiskGauge({ result }: Props) {
 
       {/* ── Model metadata ─────────────────────────────────────────────────── */}
       <div className="border-t border-brand-border pt-3 flex items-center justify-between text-[11px] text-brand-muted">
-        <span>XGBoost + SHAP</span>
+        <span>Random Forest + SHAP</span>
         <span className="flex items-center gap-1.5">
           Base value:{" "}
           <span className="font-mono text-brand-subtext">{shap_base_value.toFixed(4)}</span>
           <InfoTooltip
             size={11}
-            text="The SHAP base value is the model's average predicted default probability across the entire training dataset. Each feature's SHAP value is an adjustment from this baseline — positive values push the final probability up, negative values push it down."
+            text="The SHAP base value is the model's average predicted default probability on its SMOTE-balanced training data (about 33%). Each feature's SHAP value is a probability adjustment from this baseline: positive values push the final probability up, negative values push it down, and together they add up to the score shown above."
           />
         </span>
       </div>

@@ -7,7 +7,7 @@
 // Fetches all logs from the API then filters client-side by evaluator === username.
 //
 //   • Search bar     — filters by company name or SSM number
-//   • Risk filter    — All / High Risk / Low Risk
+//   • Risk filter    — All / Financially Healthy / Financially Distressed
 //   • Column sorting — click any sortable header
 //   • Results count  — "Showing X of Y" live feedback
 // =============================================================================
@@ -15,7 +15,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useReactToPrint } from "react-to-print";
 import {
-  RefreshCw, AlertTriangle, CheckCircle, ShieldAlert,
+  RefreshCw, AlertTriangle, CheckCircle,
   Calendar, Building2, Hash, DollarSign,
   ChevronDown, ChevronUp, Loader2,
   ClipboardList, ServerOff, Download,
@@ -26,7 +26,7 @@ import clsx from "clsx";
 
 import { fetchLogs } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import type { LogEntry } from "@/lib/types";
+import { healthLabel, isDistressed, type LogEntry } from "@/lib/types";
 import ReportTemplate from "@/components/ReportTemplate";
 
 // ---------------------------------------------------------------------------
@@ -53,14 +53,12 @@ function formatDate(iso: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Risk badge — 3-band colour coding
+// Risk badge — Healthy / Distressed
 // ---------------------------------------------------------------------------
 function RiskBadge({ classification }: { classification: LogEntry["risk_classification"] }) {
-  const cfg = {
-    "Low Risk": { icon: CheckCircle, cls: "text-risk-low      bg-risk-lowBg      border-risk-low/30" },
-    "Medium Risk": { icon: ShieldAlert, cls: "text-risk-moderate bg-risk-moderateBg border-risk-moderate/30" },
-    "High Risk": { icon: AlertTriangle, cls: "text-risk-critical bg-risk-criticalBg border-risk-critical/30" },
-  }[classification] ?? { icon: CheckCircle, cls: "text-risk-low bg-risk-lowBg border-risk-low/30" };
+  const cfg = !isDistressed(classification)
+    ? { icon: CheckCircle, cls: "text-risk-low      bg-risk-lowBg      border-risk-low/30" }
+    : { icon: AlertTriangle, cls: "text-risk-critical bg-risk-criticalBg border-risk-critical/30" };
 
   const Icon = cfg.icon;
   return (
@@ -69,7 +67,7 @@ function RiskBadge({ classification }: { classification: LogEntry["risk_classifi
       cfg.cls,
     )}>
       <Icon size={9} />
-      {classification}
+      {healthLabel(classification)}
     </span>
   );
 }
@@ -206,9 +204,7 @@ function LogRow({ entry }: { entry: LogEntry }) {
         <td className="px-4 py-3 whitespace-nowrap text-right">
           <span className={clsx(
             "font-mono text-sm font-bold tabular-nums",
-            entry.risk_classification === "High Risk" && "text-risk-critical",
-            entry.risk_classification === "Medium Risk" && "text-risk-moderate",
-            entry.risk_classification === "Low Risk" && "text-risk-low",
+            !isDistressed(entry.risk_classification) ? "text-risk-low" : "text-risk-critical",
           )}>
             {(entry.probability_default * 100).toFixed(2)}%
           </span>
@@ -294,7 +290,7 @@ export default function LogsPage() {
 
   // ── Filter state ──────────────────────────────────────────────────────────
   const [search, setSearch] = useState("");
-  const [riskFilter, setRiskFilter] = useState<"all" | "Low Risk" | "Medium Risk" | "High Risk">("all");
+  const [riskFilter, setRiskFilter] = useState<"all" | ReturnType<typeof healthLabel>>("all");
 
   // ── Sort state ────────────────────────────────────────────────────────────
   const [sortKey, setSortKey] = useState<SortKey>("evaluated_at");
@@ -337,7 +333,7 @@ export default function LogsPage() {
     const q = search.trim().toLowerCase();
     return logs
       .filter((l) => {
-        if (riskFilter !== "all" && l.risk_classification !== riskFilter) return false;
+        if (riskFilter !== "all" && healthLabel(l.risk_classification) !== riskFilter) return false;
         if (q && !l.company_name.toLowerCase().includes(q) && !l.ssm_number.toLowerCase().includes(q)) return false;
         return true;
       })
@@ -477,9 +473,8 @@ export default function LogsPage() {
                     className="input-field pl-8 pr-7 text-sm h-9 appearance-none cursor-pointer min-w-[160px]"
                   >
                     <option value="all">All Risk Levels</option>
-                    <option value="Low Risk">Low Risk</option>
-                    <option value="Medium Risk">Medium Risk</option>
-                    <option value="High Risk">High Risk</option>
+                    <option value="Financially Healthy">Financially Healthy</option>
+                    <option value="Financially Distressed">Financially Distressed</option>
                   </select>
                   <ChevronDown
                     size={12}
@@ -592,7 +587,7 @@ export default function LogsPage() {
         <footer className="border-t border-brand-border px-6 py-3 flex items-center
                            justify-between text-brand-muted text-xs mt-auto">
           <span>SHIELD · Final Year Project · For academic use only</span>
-          <span>JuneBank Internal Tools · XGBoost + SHAP</span>
+          <span>JuneBank Internal Tools · Random Forest + SHAP</span>
         </footer>
 
       </div>

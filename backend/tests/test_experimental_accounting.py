@@ -1,5 +1,6 @@
 import unittest
-from experimental_accounting import calculate_features, run_prediction
+import numpy as np
+from experimental_accounting import FEATURES, calculate_features, classify, run_prediction
 
 class AccountingTests(unittest.TestCase):
     def test_ratios_and_order(self):
@@ -14,14 +15,20 @@ class AccountingTests(unittest.TestCase):
         with self.assertRaises(ValueError): calculate_features(float('nan'),100,60,40,15)
     def test_model_order_and_positive_class(self):
         class Model:
-            feature_names_in_ = [' Net Income to Total Assets', ' Net Income to Stockholder\'s Equity', ' Retained Earnings to Total Assets', ' Debt ratio %', ' Net worth/Assets', ' Equity to Liability', ' Liability to Equity']
             classes_ = [1, 0]
-            def predict_proba(self, frame):
-                self.frame = frame
+            def predict_proba(self, rows):
+                self.rows = rows
                 return [[0.7, 0.3]]
         model = Model()
         result = run_prediction(model, calculate_features(10,100,60,40,15))
         self.assertEqual(result['bankruptcy_score'],0.7)
-        self.assertEqual(model.frame.iloc[0,0],0.1)
+        self.assertEqual(result['prediction'],'Financially Distressed')
+        self.assertEqual(model.rows.dtype, np.float32)
+        self.assertEqual(model.rows.shape, (1, 7))
+        self.assertAlmostEqual(float(model.rows[0,1]), 0.1, places=6)
+        self.assertEqual(list(result['features_sent']), FEATURES)
+    def test_binary_threshold(self):
+        self.assertEqual(classify(0.4999), 'Financially Healthy')
+        self.assertEqual(classify(0.5), 'Financially Distressed')
 
 if __name__ == '__main__': unittest.main()

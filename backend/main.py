@@ -1,7 +1,7 @@
 # =============================================================================
 # SHIELD — FastAPI Backend
 # Prediction endpoint: POST /ratios-predict
-# Startup: loads XGBoost model + SHAP TreeExplainer once, reuses per request.
+# Startup: loads Random Forest model + SHAP TreeExplainer once, reuses per request.
 #
 # Advisory engine: dynamically generated via Groq API (openai/gpt-oss-120b)
 # when GROQ_API_KEY is set in backend/.env.
@@ -21,7 +21,6 @@ from datetime import datetime, timezone
 from typing import Any
 
 import numpy as np
-import pandas as pd
 import shap
 import joblib
 
@@ -31,7 +30,7 @@ from fastapi.security.api_key import APIKeyHeader
 from pydantic import BaseModel, Field
 
 from config import settings
-from experimental_accounting import calculate_features, run_prediction
+from experimental_accounting import THRESHOLD, calculate_features, classify, model_input, run_prediction
 from pathlib import Path
 from database import init_db, close_db, get_session, Evaluation
 
@@ -126,42 +125,29 @@ async def verify_api_key(key: str | None = Security(_api_key_header)) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Lifespan — model: XGBoost_7Features_8020_CV5.joblib (XGBoost, SMOTE 0.25)
+# Lifespan — model: RandomForest_7Features_8020_CV5_SMOTE050.joblib
+# (Random Forest, 7 features, SMOTE 0.50, 80:20 + 5-fold CV, threshold 0.5)
 # check_additivity=False suppresses benign floating-point sum warnings.
 # ---------------------------------------------------------------------------
-
-# Risk bands (thesis note §1): Medium = isotonic OOF base-rate crossing,
-# High = model decision threshold. Re-derive both if the model changes.
-MEDIUM_THRESHOLD = 0.197567880153656
-HIGH_THRESHOLD   = 0.50
-
-
-def risk_band(prob: float) -> tuple[str, str]:
-    """Returns (classification, tone_level)."""
-    if prob >= HIGH_THRESHOLD:
-        return "High Risk", "high"
-    if prob >= MEDIUM_THRESHOLD:
-        return "Medium Risk", "medium"
-    return "Low Risk", "low"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Loading seven-ratio XGBoost model …")
+    logger.info("Loading seven-ratio Random Forest model …")
     app_state.model = joblib.load(Path(__file__).resolve().parent / settings.model_path)
 
     # The saved .joblib is an imblearn Pipeline whose final step is the
-    # XGBClassifier.  SHAP's TreeExplainer cannot wrap the full
+    # RandomForestClassifier.  SHAP's TreeExplainer cannot wrap the full
     # Pipeline object — it must receive the bare classifier.
     # We keep app_state.model as the full pipeline for predict_proba (so the
     # preprocessing steps still run), and store only the classifier in the
-    # explainer.  SHAP values are computed on the already-preprocessed input
-    # DataFrame, so this is numerically correct.
+    # explainer.  SMOTE only runs during fitting, so SHAP on the bare forest
+    # explains exactly what predict_proba returns.
     from sklearn.pipeline import Pipeline as SKPipeline
     from imblearn.pipeline import Pipeline as ImbPipeline
 
     if isinstance(app_state.model, (SKPipeline, ImbPipeline)):
-        clf = app_state.model[-1]   # last step = the XGBClassifier
+        clf = app_state.model[-1]   # last step = the RandomForestClassifier
         logger.info(
             "Pipeline detected — extracting final estimator for SHAP: %s",
             type(clf).__name__,
@@ -169,10 +155,14 @@ async def lifespan(app: FastAPI):
     else:
         clf = app_state.model
 
-    logger.info("Building SHAP TreeExplainer (XGBClassifier) …")
+    logger.info("Building SHAP TreeExplainer (RandomForestClassifier) …")
+    # tree_path_dependent (no background data) explains the forest's averaged
+    # class probabilities, so SHAP values are in probability units and the base
+    # value is the SMOTE-balanced training mean (~0.333 at SMOTE 0.50).
+    # "interventional" without data silently fell back to this same setting.
     app_state.explainer = shap.TreeExplainer(
         clf,
-        feature_perturbation="interventional",
+        feature_perturbation="tree_path_dependent",
     )
 
     logger.info("Initialising Groq advisory engine …")
@@ -220,7 +210,7 @@ class ShapFeature(BaseModel):
 
 class AdvisoryReport(BaseModel):
     tone: str
-    tone_level: str              # "high" | "medium" | "low"
+    tone_level: str              # "high" (distressed) | "low" (healthy)
     risk_drivers: list[dict]
     protective_factors: list[dict]
     recommendation: str
@@ -230,8 +220,8 @@ class AdvisoryReport(BaseModel):
 class PredictionResponse(BaseModel):
     probability: float
     probability_pct: float
-    classification: str
-    is_high_risk: bool
+    classification: str          # "Financially Healthy" | "Financially Distressed"
+    is_high_risk: bool           # probability >= 0.5
     shap_base_value: float
     shap_features: list[ShapFeature]
     advisory: AdvisoryReport
@@ -344,7 +334,7 @@ async def generate_advisory(
         explanation_prompt = (
             f"An SME credit application has been assessed with a {probability * 100:.1f}% "
             f"probability of default, classified as {classification}.\n\n"
-            f"Top risk drivers (SHAP values from the XGBoost model):\n{drivers_text}\n\n"
+            f"Top risk drivers (SHAP values from the Random Forest model):\n{drivers_text}\n\n"
             f"Protective factors:\n{protective_text}\n\n"
             f"Write 3 concise sentences explaining WHY these specific metrics drove the "
             f"default probability to {probability * 100:.1f}%. Name each metric explicitly "
@@ -403,16 +393,17 @@ async def generate_advisory(
 # Business logic helpers
 # ---------------------------------------------------------------------------
 
-def _compute_shap(input_df: pd.DataFrame) -> tuple[np.ndarray, float]:
+def _compute_shap(features: dict[str, float]) -> tuple[np.ndarray, float]:
     """
-    Compute SHAP values for a single-row DataFrame.
+    Compute class-1 (bankrupt) SHAP values, in probability units, for one company.
+    Uses the same float32 row, in training column order, that the model scores.
 
-    XGBoost returns a 2-D array (log-odds, class 1); the 3-D branch is kept
-    for per-class tree models such as RandomForest.
+    RandomForest returns a 3-D array (samples, features, classes), so class 1 is
+    taken; the 2-D branch covers explainers that return the positive class only.
     check_additivity is disabled to avoid benign floating-point warnings
     from large ensembles; the values themselves remain correct.
     """
-    sv_obj = app_state.explainer(input_df.values, check_additivity=False)
+    sv_obj = app_state.explainer(model_input(features), check_additivity=False)
     if sv_obj.values.ndim == 3:
         sv       = sv_obj.values[0, :, 1]
         base_val = float(sv_obj.base_values[0, 1])
@@ -430,11 +421,10 @@ def _build_rule_based_advisory(
     """Returns (tone, tone_level, recommendation, risk_drivers, protective_factors)."""
     pairs = list(zip(labels, shap_values))
 
-    _, tone_level = risk_band(prob)
+    tone_level = "high" if prob >= THRESHOLD else "low"
     tone = {
-        "high":   "High Risk Detected. The model predicts financial distress for this SME.",
-        "medium": "Medium Risk. The SME's risk is above the average firm; manual review is advised.",
-        "low":    "Low Risk. The SME's risk is below the average firm.",
+        "high": "Financially Distressed. The model predicts financial distress for this SME.",
+        "low":  "Financially Healthy. The model does not predict financial distress for this SME.",
     }[tone_level]
 
     risk_drivers = [
@@ -457,10 +447,6 @@ def _build_rule_based_advisory(
         if tone_level == "high" else
         "The financial profile supports a favourable loan consideration. Standard monitoring "
         "of the identified risk drivers is recommended throughout the loan tenure."
-        if tone_level == "low" else
-        "Proceed with conditional approval. Request additional financial disclosures and "
-        "consider imposing a reduced credit limit or phased disbursement pending improvement "
-        "in the flagged risk indicators."
     )
 
     return tone, tone_level, recommendation, risk_drivers, protective_factors
@@ -487,7 +473,7 @@ async def health() -> dict:
 
 @app.post("/ratios-predict", response_model=PredictionResponse, tags=["Prediction"])
 async def predict(request: AccountingPredictRequest, _: None = Security(verify_api_key)) -> PredictionResponse:
-    """Main prediction endpoint — runs the seven-ratio XGBoost + SHAP + Groq advisory, then persists to DB."""
+    """Main prediction endpoint — runs the seven-ratio Random Forest + SHAP + Groq advisory, then persists to DB."""
     if app_state.model is None or app_state.explainer is None:
         raise HTTPException(status_code=503, detail="Model not loaded. Try again shortly.")
     data = request.financials
@@ -496,12 +482,12 @@ async def predict(request: AccountingPredictRequest, _: None = Security(verify_a
         outcome = run_prediction(app_state.model, data.as_model_features())
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    input_df = pd.DataFrame([list(outcome['features_sent'].values())], columns=list(outcome['features_sent']))
-    feature_array = input_df.iloc[0].tolist()
-    labels = [str(name).strip() for name in input_df.columns]
+    features = outcome['features_sent']
+    feature_array = list(features.values())
+    labels = list(features)
     prob_bankrupt = outcome['bankruptcy_score']
-    shap_vals, base_val = _compute_shap(input_df)
-    is_high_risk = prob_bankrupt >= HIGH_THRESHOLD
+    shap_vals, base_val = _compute_shap(features)
+    is_high_risk = prob_bankrupt >= THRESHOLD
 
     shap_features: list[ShapFeature] = []
     for i, (label, sv) in enumerate(zip(labels, shap_vals)):
@@ -517,7 +503,7 @@ async def predict(request: AccountingPredictRequest, _: None = Security(verify_a
         _build_rule_based_advisory(shap_vals, prob_bankrupt, labels)
     )
 
-    classification, _ = risk_band(prob_bankrupt)
+    classification = classify(prob_bankrupt)
 
     final_tone, final_recommendation, advisory_source = await generate_advisory(
         probability=prob_bankrupt,
@@ -601,7 +587,7 @@ async def accounting_predict(request: AccountingExperimentRequest, _: None = Sec
     try:
         features = calculate_features(**request.model_dump())
         result = run_prediction(app_state.model, features)
-        result['model'] = 'XGBoost | 7 features | SMOTE 0.25 | 80:20 + CV=5'
+        result['model'] = 'Random Forest | 7 features | SMOTE 0.5 | 80:20 + CV=5'
         result['balance_difference'] = request.total_assets - request.total_liabilities - request.equity
         return result
     except ValueError as exc:

@@ -12,7 +12,7 @@
 // =============================================================================
 
 import { forwardRef } from "react";
-import type { LogEntry, ShapFeature } from "@/lib/types";
+import { healthLabel, isDistressed, type LogEntry, type ShapFeature } from "@/lib/types";
 
 interface Props {
   log: LogEntry;
@@ -134,7 +134,7 @@ const ReportTemplate = forwardRef<HTMLDivElement, Props>(function ReportTemplate
   { log },
   ref
 ) {
-  const isHigh = log.risk_classification === "High Risk";
+  const isHigh = isDistressed(log.risk_classification);
 
   const sorted = [...log.shap_breakdown].sort(
     (a, b) => Math.abs(b.shap_value) - Math.abs(a.shap_value)
@@ -283,7 +283,7 @@ const ReportTemplate = forwardRef<HTMLDivElement, Props>(function ReportTemplate
               letterSpacing: "0.06em",
             }}
           >
-            {log.risk_classification}
+            {healthLabel(log.risk_classification)}
           </span>
           <span style={{ width: "1px", height: "14px", background: "#BBBBBB" }} />
           <span

@@ -23,8 +23,6 @@ const config: Config = {
         risk: {
           low:          "#16A34A",
           lowBg:        "rgba(22,163,74,0.08)",
-          moderate:     "#CA8A04",
-          moderateBg:   "rgba(202,138,4,0.08)",
           high:         "#EA580C",
           highBg:       "rgba(234,88,12,0.08)",
           critical:     "#DC2626",
