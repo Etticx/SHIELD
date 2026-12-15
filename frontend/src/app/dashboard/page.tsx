@@ -37,7 +37,6 @@ import {
   DollarSign,
   AlertTriangle,
   ShieldCheck,
-  ShieldAlert,
   Building2,
   Hash,
   Download,
@@ -46,7 +45,7 @@ import clsx from "clsx";
 
 import { fetchLogs } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import type { LogEntry } from "@/lib/types";
+import { healthLabel, isDistressed, type LogEntry } from "@/lib/types";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -54,9 +53,8 @@ import type { LogEntry } from "@/lib/types";
 
 // Risk-semantic palette for donut segments
 const DONUT_COLORS: Record<string, string> = {
-  "Low Risk": "#16A34A",   // green
-  "Medium Risk": "#CA8A04",   // yellow
-  "High Risk": "#DC2626",   // red
+  "Financially Healthy": "#16A34A",   // green
+  "Financially Distressed": "#DC2626",   // red
 };
 
 const CHARCOAL = "#1A1A1A";
@@ -115,9 +113,9 @@ function buildVolumeData(logs: LogEntry[], maxDays = 7) {
 
 function buildDonutData(logs: LogEntry[]) {
   const counts: Record<string, number> = {
-    "Low Risk": 0, "Medium Risk": 0, "High Risk": 0,
+    "Financially Healthy": 0, "Financially Distressed": 0,
   };
-  for (const log of logs) counts[log.risk_classification] = (counts[log.risk_classification] ?? 0) + 1;
+  for (const log of logs) counts[healthLabel(log.risk_classification)] += 1;
   return Object.entries(counts)
     .map(([name, value]) => ({ name, value }))
     .filter((d) => d.value > 0);
@@ -243,14 +241,12 @@ function KpiCard({ icon, label, value, sub, accentBar }: KpiCardProps) {
 }
 
 // ---------------------------------------------------------------------------
-// Risk badge (table) — 3-band colour coding
+// Risk badge (table) — Healthy / Distressed
 // ---------------------------------------------------------------------------
 function RiskBadge({ classification }: { classification: LogEntry["risk_classification"] }) {
-  const cfg = {
-    "Low Risk": { Icon: ShieldCheck, cls: "text-[#166534] bg-[rgba(22,163,74,0.07)]  border-[rgba(22,163,74,0.25)]" },
-    "Medium Risk": { Icon: ShieldAlert, cls: "text-[#854D0E] bg-[rgba(202,138,4,0.07)]  border-[rgba(202,138,4,0.25)]" },
-    "High Risk": { Icon: AlertTriangle, cls: "text-[#991B1B] bg-[rgba(220,38,38,0.07)]  border-[rgba(220,38,38,0.25)]" },
-  }[classification] ?? { Icon: ShieldCheck, cls: "text-[#166534] bg-[rgba(22,163,74,0.07)] border-[rgba(22,163,74,0.25)]" };
+  const cfg = !isDistressed(classification)
+    ? { Icon: ShieldCheck, cls: "text-[#166534] bg-[rgba(22,163,74,0.07)]  border-[rgba(22,163,74,0.25)]" }
+    : { Icon: AlertTriangle, cls: "text-[#991B1B] bg-[rgba(220,38,38,0.07)]  border-[rgba(220,38,38,0.25)]" };
 
   return (
     <span
@@ -261,7 +257,7 @@ function RiskBadge({ classification }: { classification: LogEntry["risk_classifi
       )}
     >
       <cfg.Icon size={8} />
-      {classification}
+      {healthLabel(classification)}
     </span>
   );
 }
@@ -350,8 +346,8 @@ export default function DashboardPage() {
   // ── KPI calculations ──────────────────────────────────────────────────────
   const totalCount = logs.length;
   const totalVolume = useMemo(() => logs.reduce((s, l) => s + l.loan_amount, 0), [logs]);
-  const highRiskLogs = useMemo(() => logs.filter((l) => l.risk_classification !== "Low Risk"), [logs]);
-  const lowRiskLogs = useMemo(() => logs.filter((l) => l.risk_classification === "Low Risk"), [logs]);
+  const highRiskLogs = useMemo(() => logs.filter((l) => isDistressed(l.risk_classification)), [logs]);
+  const lowRiskLogs = useMemo(() => logs.filter((l) => !isDistressed(l.risk_classification)), [logs]);
   const highRiskPct = totalCount > 0 ? (highRiskLogs.length / totalCount) * 100 : 0;
   const lowRiskPct = totalCount > 0 ? (lowRiskLogs.length / totalCount) * 100 : 0;
 
@@ -493,7 +489,7 @@ export default function DashboardPage() {
                   value={totalCount > 0 ? `${lowRiskPct.toFixed(1)}%` : "—"}
                   sub={
                     totalCount > 0
-                      ? `${lowRiskLogs.length} of ${totalCount} classified Low Risk`
+                      ? `${lowRiskLogs.length} of ${totalCount} classified healthy`
                       : "No data"
                   }
                 />
