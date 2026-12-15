@@ -126,7 +126,8 @@ async def verify_api_key(key: str | None = Security(_api_key_header)) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Lifespan — model: RF_7Features_SMOTE050_8020_CV5.joblib (Random Forest, SMOTE 0.5)
+# Lifespan — model: RandomForest_7Features_8020_CV5_SMOTE050.joblib
+# (Random Forest, 7 features, SMOTE 0.50, 80:20 + 5-fold CV, threshold 0.5)
 # check_additivity=False suppresses benign floating-point sum warnings.
 # ---------------------------------------------------------------------------
 
@@ -155,8 +156,8 @@ async def lifespan(app: FastAPI):
     # Pipeline object — it must receive the bare classifier.
     # We keep app_state.model as the full pipeline for predict_proba (so the
     # preprocessing steps still run), and store only the classifier in the
-    # explainer.  SHAP values are computed on the already-preprocessed input
-    # DataFrame, so this is numerically correct.
+    # explainer.  SMOTE only runs during fitting, so SHAP on the bare forest
+    # explains exactly what predict_proba returns.
     from sklearn.pipeline import Pipeline as SKPipeline
     from imblearn.pipeline import Pipeline as ImbPipeline
 
@@ -170,9 +171,13 @@ async def lifespan(app: FastAPI):
         clf = app_state.model
 
     logger.info("Building SHAP TreeExplainer (RandomForestClassifier) …")
+    # tree_path_dependent (no background data) explains the forest's averaged
+    # class probabilities, so SHAP values are in probability units and the base
+    # value is the SMOTE-balanced training mean (~0.333 at SMOTE 0.50).
+    # "interventional" without data silently fell back to this same setting.
     app_state.explainer = shap.TreeExplainer(
         clf,
-        feature_perturbation="interventional",
+        feature_perturbation="tree_path_dependent",
     )
 
     logger.info("Initialising Groq advisory engine …")
