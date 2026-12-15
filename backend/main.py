@@ -21,7 +21,6 @@ from datetime import datetime, timezone
 from typing import Any
 
 import numpy as np
-import pandas as pd
 import shap
 import joblib
 
@@ -31,7 +30,7 @@ from fastapi.security.api_key import APIKeyHeader
 from pydantic import BaseModel, Field
 
 from config import settings
-from experimental_accounting import calculate_features, run_prediction
+from experimental_accounting import THRESHOLD, calculate_features, classify, model_input, run_prediction
 from pathlib import Path
 from database import init_db, close_db, get_session, Evaluation
 
@@ -131,20 +130,6 @@ async def verify_api_key(key: str | None = Security(_api_key_header)) -> None:
 # check_additivity=False suppresses benign floating-point sum warnings.
 # ---------------------------------------------------------------------------
 
-# Risk bands (thesis note §1): Medium = isotonic OOF base-rate crossing,
-# High = model decision threshold. Re-derive both if the model changes.
-MEDIUM_THRESHOLD = 0.31279188916508116
-HIGH_THRESHOLD   = 0.50
-
-
-def risk_band(prob: float) -> tuple[str, str]:
-    """Returns (classification, tone_level)."""
-    if prob >= HIGH_THRESHOLD:
-        return "High Risk", "high"
-    if prob >= MEDIUM_THRESHOLD:
-        return "Medium Risk", "medium"
-    return "Low Risk", "low"
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -225,7 +210,7 @@ class ShapFeature(BaseModel):
 
 class AdvisoryReport(BaseModel):
     tone: str
-    tone_level: str              # "high" | "medium" | "low"
+    tone_level: str              # "high" (distressed) | "low" (healthy)
     risk_drivers: list[dict]
     protective_factors: list[dict]
     recommendation: str
@@ -235,8 +220,8 @@ class AdvisoryReport(BaseModel):
 class PredictionResponse(BaseModel):
     probability: float
     probability_pct: float
-    classification: str
-    is_high_risk: bool
+    classification: str          # "Financially Healthy" | "Financially Distressed"
+    is_high_risk: bool           # probability >= 0.5
     shap_base_value: float
     shap_features: list[ShapFeature]
     advisory: AdvisoryReport
@@ -408,16 +393,17 @@ async def generate_advisory(
 # Business logic helpers
 # ---------------------------------------------------------------------------
 
-def _compute_shap(input_df: pd.DataFrame) -> tuple[np.ndarray, float]:
+def _compute_shap(features: dict[str, float]) -> tuple[np.ndarray, float]:
     """
-    Compute SHAP values for a single-row DataFrame.
+    Compute class-1 (bankrupt) SHAP values, in probability units, for one company.
+    Uses the same float32 row, in training column order, that the model scores.
 
     RandomForest returns a 3-D array (samples, features, classes), so class 1 is
     taken; the 2-D branch is kept for single-output models such as XGBoost.
     check_additivity is disabled to avoid benign floating-point warnings
     from large ensembles; the values themselves remain correct.
     """
-    sv_obj = app_state.explainer(input_df.values, check_additivity=False)
+    sv_obj = app_state.explainer(model_input(features), check_additivity=False)
     if sv_obj.values.ndim == 3:
         sv       = sv_obj.values[0, :, 1]
         base_val = float(sv_obj.base_values[0, 1])
@@ -435,11 +421,10 @@ def _build_rule_based_advisory(
     """Returns (tone, tone_level, recommendation, risk_drivers, protective_factors)."""
     pairs = list(zip(labels, shap_values))
 
-    _, tone_level = risk_band(prob)
+    tone_level = "high" if prob >= THRESHOLD else "low"
     tone = {
-        "high":   "High Risk Detected. The model predicts financial distress for this SME.",
-        "medium": "Medium Risk. The SME's risk is above the average firm; manual review is advised.",
-        "low":    "Low Risk. The SME's risk is below the average firm.",
+        "high": "Financially Distressed. The model predicts financial distress for this SME.",
+        "low":  "Financially Healthy. The model does not predict financial distress for this SME.",
     }[tone_level]
 
     risk_drivers = [
@@ -462,10 +447,6 @@ def _build_rule_based_advisory(
         if tone_level == "high" else
         "The financial profile supports a favourable loan consideration. Standard monitoring "
         "of the identified risk drivers is recommended throughout the loan tenure."
-        if tone_level == "low" else
-        "Proceed with conditional approval. Request additional financial disclosures and "
-        "consider imposing a reduced credit limit or phased disbursement pending improvement "
-        "in the flagged risk indicators."
     )
 
     return tone, tone_level, recommendation, risk_drivers, protective_factors
@@ -501,12 +482,12 @@ async def predict(request: AccountingPredictRequest, _: None = Security(verify_a
         outcome = run_prediction(app_state.model, data.as_model_features())
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    input_df = pd.DataFrame([list(outcome['features_sent'].values())], columns=list(outcome['features_sent']))
-    feature_array = input_df.iloc[0].tolist()
-    labels = [str(name).strip() for name in input_df.columns]
+    features = outcome['features_sent']
+    feature_array = list(features.values())
+    labels = list(features)
     prob_bankrupt = outcome['bankruptcy_score']
-    shap_vals, base_val = _compute_shap(input_df)
-    is_high_risk = prob_bankrupt >= HIGH_THRESHOLD
+    shap_vals, base_val = _compute_shap(features)
+    is_high_risk = prob_bankrupt >= THRESHOLD
 
     shap_features: list[ShapFeature] = []
     for i, (label, sv) in enumerate(zip(labels, shap_vals)):
@@ -522,7 +503,7 @@ async def predict(request: AccountingPredictRequest, _: None = Security(verify_a
         _build_rule_based_advisory(shap_vals, prob_bankrupt, labels)
     )
 
-    classification, _ = risk_band(prob_bankrupt)
+    classification = classify(prob_bankrupt)
 
     final_tone, final_recommendation, advisory_source = await generate_advisory(
         probability=prob_bankrupt,
