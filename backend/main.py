@@ -399,7 +399,7 @@ def _compute_shap(features: dict[str, float]) -> tuple[np.ndarray, float]:
     Uses the same float32 row, in training column order, that the model scores.
 
     RandomForest returns a 3-D array (samples, features, classes), so class 1 is
-    taken; the 2-D branch is kept for single-output models such as XGBoost.
+    taken; the 2-D branch covers explainers that return the positive class only.
     check_additivity is disabled to avoid benign floating-point warnings
     from large ensembles; the values themselves remain correct.
     """
