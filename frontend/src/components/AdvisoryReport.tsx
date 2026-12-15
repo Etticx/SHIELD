@@ -3,7 +3,7 @@
 // =============================================================================
 // SHIELD — AdvisoryReport Component
 // Renders the structured advisory from the /ratios-predict response:
-//   • Tone banner (colour-coded by risk level) with LLM explanation
+//   • Tone banner (green healthy / red distressed) with LLM explanation
 //   • Risk drivers table
 //   • Protective factors table
 //   • Recommendation block (structured action list)
@@ -27,7 +27,7 @@ interface Props {
 
 type ToneLevel = AdvisoryReportType["tone_level"];
 
-// Each risk level maps to a colour scheme + a Lucide icon component
+// Each verdict maps to a colour scheme + a Lucide icon component
 const TONE_CONFIG: Record<
   ToneLevel,
   {
