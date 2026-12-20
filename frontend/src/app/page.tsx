@@ -336,12 +336,12 @@ export default function DashboardPage() {
     }
   }, [sessionMeta, draft, result, hydrated]);
 
-  // ── Gate submit ───────────────────────────────────────────────────────────
-  const handleGateSubmit = useCallback((meta: EvaluationMeta) => {
+  // ── Start evaluation (gate or demo) ───────────────────────────────────────────────────────────
+  const startEvaluation = useCallback((meta: EvaluationMeta, initialDraft = createFinancialDraft()) => {
     evaluationVersion.current++;
     clearWorkspace();
     setSessionMeta(meta);
-    setDraft(createFinancialDraft());
+    setDraft(initialDraft);
     setResult(null);
     setLoading(false);
     setShowGate(false);
@@ -416,7 +416,7 @@ export default function DashboardPage() {
       {showGate && (
         <GateModal
           evaluator={evaluator}
-          onSubmit={handleGateSubmit}
+          onSubmit={startEvaluation}
           onClose={() => setShowGate(false)}
         />
       )}
