@@ -1,5 +1,6 @@
 "use client";
 
+import DemoProfileSelect from "@/components/DemoProfileSelect";
 import InfoTooltip from "@/components/InfoTooltip";
 import { ACCOUNTING_FIELDS, assessReadiness, toFinancialData } from "@/lib/accounting-inputs";
 import type { AccountingData, FinancialDraft } from "@/lib/accounting-inputs";
@@ -35,6 +36,9 @@ export default function AccountingInputForm({ draft, onDraftChange, onEvaluate, 
       event.preventDefault();
       if (readiness.ready) onEvaluate(toFinancialData(draft));
     }}>
+      <div className="pb-5 border-b border-brand-border">
+        <DemoProfileSelect draft={draft} onSelect={onDraftChange} />
+      </div>
       <div className="space-y-4">
         {(Object.keys(ACCOUNTING_FIELDS) as Array<keyof AccountingData>).map((key) => (
           <div key={key}>
