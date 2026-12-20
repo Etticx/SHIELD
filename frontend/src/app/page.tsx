@@ -26,10 +26,12 @@ import InputForm from "@/components/AccountingInputForm";
 import RiskGauge from "@/components/RiskGauge";
 import ShapChart from "@/components/ShapChart";
 import AdvisoryReport from "@/components/AdvisoryReport";
+import DemoProfileSelect from "@/components/DemoProfileSelect";
 
 import { predictAccounting as predict } from "@/lib/api";
 import { createFinancialDraft, assessReadiness } from "@/lib/accounting-inputs";
 import type { AccountingData, FinancialDraft } from "@/lib/accounting-inputs";
+import type { DemoProfile } from "@/lib/demo-profiles";
 import { useAuth } from "@/lib/auth";
 import type {
   EvaluationMeta,
@@ -348,6 +350,10 @@ export default function DashboardPage() {
     setError(null);
   }, []);
 
+  const handleDemoSelect = useCallback(({ meta, draft: demoDraft }: DemoProfile) => {
+    startEvaluation({ ...meta, evaluator }, demoDraft);
+  }, [startEvaluation, evaluator]);
+
   // ── New Evaluation — back to empty state ──────────────────────────────────
   const handleReset = useCallback(() => {
     evaluationVersion.current++;
@@ -467,6 +473,12 @@ export default function DashboardPage() {
             <p className="text-xs text-brand-subtext">
               You will be asked to provide the company name, SSM number, and loan amount before proceeding.
             </p>
+            <div className="w-full max-w-sm pt-6 border-t border-brand-border">
+              <DemoProfileSelect onSelect={handleDemoSelect} />
+              <p className="text-xs text-brand-subtext mt-2">
+                Fills in the company details and all 7 ratios, ready to evaluate.
+              </p>
+            </div>
           </div>
 
         ) : (
