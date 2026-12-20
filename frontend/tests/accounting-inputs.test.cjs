@@ -6,6 +6,6 @@ test('every demo profile is complete and ready to evaluate',()=>{
   const demoCode=ts.transpileModule(fs.readFileSync(__dirname+'/../src/lib/demo-profiles.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
   const demoBox={exports:{},require:()=>api}; vm.runInNewContext(demoCode,demoBox);
   const profiles=demoBox.exports.DEMO_PROFILES;
-  assert.equal(new Set(profiles.map(p=>p.meta.company_name)).size,profiles.length);
+  assert.equal(new Set(profiles.map(p=>p.label)).size,profiles.length);
   for(const p of profiles)assert.equal(api.assessReadiness(p.draft).ready,true,p.label);
 });
