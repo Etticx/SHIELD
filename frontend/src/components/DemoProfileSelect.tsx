@@ -1,28 +1,28 @@
+import type { FinancialDraft } from "@/lib/accounting-inputs";
 import { DEMO_PROFILES } from "@/lib/demo-profiles";
-import type { DemoProfile } from "@/lib/demo-profiles";
 
 interface Props {
-  selected?: string; // company name of the loaded demo
-  onSelect: (profile: DemoProfile) => void;
+  draft: FinancialDraft;
+  onSelect: (draft: FinancialDraft) => void;
 }
 
-export default function DemoProfileSelect({ selected = "", onSelect }: Props) {
+export default function DemoProfileSelect({ draft, onSelect }: Props) {
+  // Derived from the inputs, so editing a ratio returns the dropdown to its placeholder.
+  const selected = DEMO_PROFILES.find((p) => JSON.stringify(p.draft.values) === JSON.stringify(draft.values));
   return (
-    <div className="w-full">
-      <label htmlFor="demo-profile" className="text-xs text-brand-muted">Demo profile</label>
+    <div>
+      <label htmlFor="demo-profile" className="text-xs text-brand-muted">Demo profile (optional)</label>
       <select
         id="demo-profile"
-        value={selected}
+        value={selected?.label ?? ""}
         onChange={(event) => {
-          const profile = DEMO_PROFILES.find((p) => p.meta.company_name === event.target.value);
-          if (profile) onSelect(profile);
+          const profile = DEMO_PROFILES.find((p) => p.label === event.target.value);
+          if (profile) onSelect(profile.draft);
         }}
         className="mt-1 w-full border border-brand-border rounded-lg px-3 py-2 text-sm text-brand-charcoal bg-white"
       >
-        <option value="" disabled>Choose a demo profile</option>
-        {DEMO_PROFILES.map(({ label, meta }) => (
-          <option key={meta.company_name} value={meta.company_name}>{meta.company_name}: {label}</option>
-        ))}
+        <option value="" disabled>Fill ratios from a demo</option>
+        {DEMO_PROFILES.map(({ label }) => <option key={label}>{label}</option>)}
       </select>
     </div>
   );
