@@ -17,7 +17,7 @@ export default function DemoProfileSelect({ selected = "", onSelect }: Props) {
           const profile = DEMO_PROFILES.find((p) => p.meta.company_name === event.target.value);
           if (profile) onSelect(profile);
         }}
-        className="input-field mt-1"
+        className="mt-1 w-full border border-brand-border rounded-lg px-3 py-2 text-sm text-brand-charcoal bg-white"
       >
         <option value="" disabled>Choose a demo profile</option>
         {DEMO_PROFILES.map(({ label, meta }) => (
