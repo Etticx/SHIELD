@@ -26,13 +26,10 @@ import InputForm from "@/components/AccountingInputForm";
 import RiskGauge from "@/components/RiskGauge";
 import ShapChart from "@/components/ShapChart";
 import AdvisoryReport from "@/components/AdvisoryReport";
-import DemoProfileSelect from "@/components/DemoProfileSelect";
 
 import { predictAccounting as predict } from "@/lib/api";
 import { createFinancialDraft, assessReadiness } from "@/lib/accounting-inputs";
 import type { AccountingData, FinancialDraft } from "@/lib/accounting-inputs";
-import { DEMO_PROFILES } from "@/lib/demo-profiles";
-import type { DemoProfile } from "@/lib/demo-profiles";
 import { useAuth } from "@/lib/auth";
 import type {
   EvaluationMeta,
@@ -339,21 +336,17 @@ export default function DashboardPage() {
     }
   }, [sessionMeta, draft, result, hydrated]);
 
-  // ── Start evaluation (gate or demo) ───────────────────────────────────────────────────────────
-  const startEvaluation = useCallback((meta: EvaluationMeta, initialDraft = createFinancialDraft()) => {
+  // ── Gate submit ───────────────────────────────────────────────────────────
+  const handleGateSubmit = useCallback((meta: EvaluationMeta) => {
     evaluationVersion.current++;
     clearWorkspace();
     setSessionMeta(meta);
-    setDraft(initialDraft);
+    setDraft(createFinancialDraft());
     setResult(null);
     setLoading(false);
     setShowGate(false);
     setError(null);
   }, []);
-
-  const handleDemoSelect = useCallback(({ meta, draft: demoDraft }: DemoProfile) => {
-    startEvaluation({ ...meta, evaluator }, demoDraft);
-  }, [startEvaluation, evaluator]);
 
   // ── New Evaluation — back to empty state ──────────────────────────────────
   const handleReset = useCallback(() => {
@@ -423,7 +416,7 @@ export default function DashboardPage() {
       {showGate && (
         <GateModal
           evaluator={evaluator}
-          onSubmit={startEvaluation}
+          onSubmit={handleGateSubmit}
           onClose={() => setShowGate(false)}
         />
       )}
@@ -474,12 +467,6 @@ export default function DashboardPage() {
             <p className="text-xs text-brand-subtext">
               You will be asked to provide the company name, SSM number, and loan amount before proceeding.
             </p>
-            <div className="w-full max-w-sm pt-6 border-t border-brand-border">
-              <DemoProfileSelect onSelect={handleDemoSelect} />
-              <p className="text-xs text-brand-subtext mt-2">
-                Fills in the company details and all 7 ratios, ready to evaluate.
-              </p>
-            </div>
           </div>
 
         ) : (
@@ -492,12 +479,6 @@ export default function DashboardPage() {
                 <p className="section-label">Company Financial Inputs</p>
                 <h2 className="text-brand-charcoal font-bold text-base font-heading">SME Financial Profile</h2>
               </div>
-              {/* Only shown for demos, so a pick can never overwrite a real application. */}
-              {DEMO_PROFILES.some((p) => p.meta.company_name === sessionMeta.company_name) && (
-                <div className="px-5 pt-4">
-                  <DemoProfileSelect selected={sessionMeta.company_name} onSelect={handleDemoSelect} />
-                </div>
-              )}
               <div className="px-5 py-4">
                 <InputForm
                   draft={draft}
