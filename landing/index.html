@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHIELD project showcase</title>
+<meta name="claude:search" content="A one-page case study for SHIELD, a machine-learning early warning system that predicts SME financial distress for loan decisions. Readers scroll through a dot-dithered forest of decision trees, a tech marquee, stacking pipeline cards, an 80-experiment grid, a mock prototype screen with SHAP bars, and an about band. Ivory and royal blue, minimal, portfolio landing page for recruiters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FEFEFD,#0a0b0d);--ink:light-dark(#080808,#F2F3F5);--ink2:light-dark(#4a4a48,#a6abb3);--line:light-dark(#e6e6e3,#23262c);--blue:light-dark(#154ECD,#5b8af0);--soft:light-dark(#7FA3EC,#9db8f2);--tint:light-dark(#eef3fd,#121a2c);--card:light-dark(#ffffff,#111318)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.wrap{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:0 40px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--blue);transition:background .2s}
+.btn-p{background:var(--blue);color:#fff}.btn-p:hover{background:#0f3fae}
+.btn-g{color:var(--blue);background:var(--bg)}.btn-g:hover{background:var(--tint)}
+.eyebrow{color:var(--blue);margin-bottom:20px}
+h2{font-size:clamp(32px,4.4vw,58px);font-weight:500;line-height:1.04;letter-spacing:-.035em}
+h2 .b{color:var(--blue)}
+.sub{margin-top:20px;max-width:440px;color:var(--ink2)}
+.block{padding:120px 0;border-top:1px solid var(--line)}
+.chip{border:1px solid var(--line);padding:6px 10px;font-size:13px}
+@keyframes rise{to{transform:none}}
+@keyframes fade-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes drop-in{from{transform:translateY(-115%);opacity:0}}
+@keyframes drop-out{to{transform:translateY(115%);opacity:0}}
+@keyframes scroll{to{transform:translateX(-50%)}}
+@media(max-width:760px){.wrap{padding:0 16px}.block{padding:80px 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;min-height:min(100vh,900px);overflow:hidden;display:flex;flex-direction:column;padding-bottom:40px}
+nav{position:relative;display:flex;align-items:center;gap:28px;padding:20px 0;font-size:14px}
+nav::after{content:"";position:absolute;left:50%;bottom:0;width:100vw;height:1px;background:var(--line);transform:translateX(-50%)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:-.01em;min-height:44px}
+.logo svg{color:var(--blue)}
+.links{margin-left:auto;display:flex;align-items:center;gap:28px;color:var(--ink2)}
+.links a:hover{color:var(--ink)}
+.links .btn{min-height:36px;padding:0 14px;color:#fff}
+h1{font-size:clamp(40px,7vw,104px);font-weight:500;line-height:1;letter-spacing:-.045em;margin-top:56px;max-width:11em}
+h1 .b{color:var(--blue)}h1 .s{color:var(--soft)}
+h1 .line{display:block;overflow:hidden;padding-bottom:.2em;margin-bottom:-.2em}
+h1 .line>span{display:inline-block;transform:translateY(110%);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+h1 .line+.line>span{animation-delay:.12s}
+.rot{position:relative;display:inline-block;white-space:nowrap;padding:.1em 0 .25em;margin:-.1em 0 -.25em;clip-path:inset(0);transition:width .5s cubic-bezier(.65,0,.35,1)}
+.rot>span{display:inline-block}
+.rot>.in{position:absolute;left:0;top:.1em;animation:drop-in .55s cubic-bezier(.2,.7,.2,1) .18s both}
+.rot>.out{animation:drop-out .3s cubic-bezier(.5,0,.75,0) both}
+.lede{max-width:420px;margin-top:32px;font-size:15.5px;line-height:1.55;color:var(--ink2)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.lede,.ctas{opacity:0;animation:fade-up .8s ease-out .35s forwards}.ctas{animation-delay:.45s}
+#scene{position:absolute;left:0;right:0;bottom:0;height:66%;z-index:0}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+.cap{position:absolute;right:max(16px,3vw);bottom:14px;z-index:2;font-size:11px;color:var(--ink2);background:var(--bg);padding:2px 6px}
+@media(max-width:900px){.links a:not(.btn){display:none}}
+@media(max-width:760px){.cap{right:auto;left:10px}h1{margin-top:40px}.hero{padding-bottom:300px}#scene{height:300px}.ctas>.btn{flex:1 1 100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){h1 .line>span,.lede,.ctas{transform:none;opacity:1}}
+</style>
+<header class="hero">
+  <div id="scene" aria-hidden="true"><canvas id="far"></canvas><canvas id="near"></canvas></div>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>SHIELD</a>
+      <div class="links">
+        <a href="#how">How it works</a><a href="#experiments">Experiments</a><a href="#explain">Explainability</a>
+        <a class="btn btn-p mono" href="#about">About me <span aria-hidden="true">&rarr;</span></a>
+      </div>
+    </nav>
+    <h1 aria-label="Every loan decision deserves a clear reason."><span class="line"><span>Every <span class="b rot" id="rot"><span>loan</span></span> decision</span></span><span class="line"><span>deserves <span class="s">a clear reason.</span></span></span></h1>
+    <p class="lede">SHIELD predicts whether a Malaysian SME is heading into financial distress from 7 ratios it can actually report, then explains each verdict with SHAP and plain-language advice. A final-year project by Alif Asyraf, UiTM.</p>
+    <div class="ctas">
+      <a class="btn btn-p mono" href="#how">See how it works <span aria-hidden="true">&rarr;</span></a>
+      <a class="btn btn-g mono" href="#experiments">View the experiments <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </div>
+  <p class="cap mono">A random forest, drawn as one</p>
+</header>
+
+<style>
+.logos{padding:40px 0 48px;border-top:1px solid var(--line);color:var(--ink2);font-size:17px}
+.logos p{text-align:center;font-size:14px;margin-bottom:28px}
+.marquee{pointer-events:none;user-select:none;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.track{display:flex;width:max-content;animation:scroll 32s linear infinite}
+.set{display:flex;align-items:center;gap:72px;padding-right:72px;white-space:nowrap}
+.set .serif{font-family:Georgia,serif;font-style:italic;font-size:19px}
+.set .caps{letter-spacing:.2em;font-weight:600;font-size:14px}
+.set .bold{font-weight:600}
+@media(max-width:760px){.set{gap:48px;padding-right:48px}}
+</style>
+<section class="logos">
+  <p>Built with</p>
+  <div class="marquee"><div class="track" id="track"></div></div>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.stats div{padding:40px 24px 40px 0}
+.stats div+div{padding-left:24px;border-left:1px solid var(--line)}
+.stats b{display:block;font-size:clamp(40px,5vw,72px);font-weight:500;letter-spacing:-.04em;line-height:1}
+.stats .k b{color:var(--blue)}
+.stats span{display:block;margin-top:10px;color:var(--ink2);font-size:14px;max-width:22ch}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){padding-left:0;border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+<section>
+  <div class="wrap stats">
+    <div class="k"><b>77.3%</b><span>of distressed firms caught on the holdout set</span></div>
+    <div><b>7</b><span>financial ratios an SME can report</span></div>
+    <div><b>80</b><span>experiments compared before choosing</span></div>
+    <div><b>6,819</b><span>company records used for training</span></div>
+  </div>
+</section>
+
+<style>
+.how-grid{display:grid;grid-template-columns:5fr 7fr;gap:64px}
+.pin{position:sticky;top:110px}
+.step{position:sticky;top:calc(110px + var(--i) * 20px);display:flex;flex-direction:column;min-height:340px;margin-bottom:120px;padding:32px;background:#0b0d12;color:#fff;overflow:hidden;box-shadow:0 -10px 30px rgba(8,8,8,.08)}
+.step:last-child{margin-bottom:0}
+.step canvas{position:absolute;right:0;top:0;width:62%;height:100%;opacity:.95}
+.step>*:not(canvas){position:relative}
+.step-top{display:flex;justify-content:space-between;color:#9db8f2}
+.step h3{margin-top:auto;padding-top:56px;font-size:28px;font-weight:500;letter-spacing:-.02em}
+.step p{margin-top:10px;max-width:440px;color:rgba(255,255,255,.8)}
+.step .ui{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.step .chip{color:#fff;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08)}
+.step .chip.ok{background:#154ECD;border-color:transparent}
+@media(max-width:1000px){.how-grid{grid-template-columns:minmax(0,1fr);gap:40px}.pin{position:static}}
+@media(max-width:760px){.step{min-height:300px;padding:24px;margin-bottom:72px;top:calc(72px + var(--i) * 14px)}.step h3{font-size:24px}.step canvas{width:100%;opacity:.4}}
+</style>
+<section class="block" id="how">
+  <div class="wrap how-grid">
+    <div><div class="pin">
+      <p class="eyebrow mono">How it works</p>
+      <h2>From 96 variables to <span class="b">7 ratios</span> a lender can ask for.</h2>
+      <p class="sub">Most distress models assume data a small business can't supply. My supervisor asked: what if the SME can't provide all 20 top features? This pipeline is the answer.</p>
+    </div></div>
+    <div id="steps"></div>
+  </div>
+</section>
+
+<style>
+.exp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:64px;align-items:start}
+.grids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.grids h3{font-size:15px;font-weight:600;margin-bottom:12px}
+.cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.cells i{aspect-ratio:1;background:var(--tint);border:1px solid var(--line)}
+.cells i.f{background:var(--blue);border-color:var(--blue)}
+.axis{display:flex;justify-content:space-between;margin-top:10px;color:var(--ink2);font-size:13px}
+.rules{display:grid;gap:22px;margin-top:40px}
+.rules div{padding-top:16px;border-top:1px solid var(--line)}
+.rules b{display:block;font-weight:600;margin-bottom:4px}
+.rules span{color:var(--ink2)}
+.small{margin-top:14px;font-size:13px;color:var(--ink2)}
+@media(max-width:1000px){.exp{grid-template-columns:minmax(0,1fr);gap:40px}}
+@media(max-width:520px){.grids{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="block" id="experiments">
+  <div class="wrap exp">
+    <div>
+      <p class="eyebrow mono">Experiments</p>
+      <h2>80 runs. Picked by <span class="b">recall</span>, then fewest false alarms.</h2>
+      <p class="sub">2 models × 8 validation protocols × 5 SMOTE ratios, all re-run locally on GPU so the final choice rests on a full, reproducible comparison.</p>
+      <div class="rules">
+        <div><b>Final model</b><span>Random Forest, SMOTE 0.50, stratified 80:20 split with 5-fold cross-validation. Output: Healthy or Financially Distressed.</span></div>
+        <div><b>Why recall first</b><span>In lending, missing a distressed firm costs far more than an extra review, so catching distress comes before everything else.</span></div>
+        <div><b>Known limit</b><span>The 77.3% recall comes from the same holdout used to compare candidates, so it is likely slightly optimistic.</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="grids">
+        <div><h3>Random Forest</h3><div class="cells" id="rf"></div><div class="axis"><span>8 protocols →</span><span>5 SMOTE ratios ↓</span></div></div>
+        <div><h3>XGBoost</h3><div class="cells" id="xgb"></div><div class="axis"><span>8 protocols →</span><span>5 SMOTE ratios ↓</span></div></div>
+      </div>
+      <p class="small">Each square is one experiment; the blue one is the final model. Square positions are illustrative.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:64px;align-items:center}
+.app{background:var(--card);border:1px solid var(--line);box-shadow:0 30px 70px -30px rgba(21,78,205,.4)}
+.bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink2)}
+.bar i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.bar span{margin-left:8px}
+.body{padding:24px}
+.verdict{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.verdict small{display:block;font-size:13px;color:var(--ink2)}
+.verdict strong{font-size:26px;font-weight:500;letter-spacing:-.02em}
+.verdict .chip{color:#fff;background:var(--blue);border-color:var(--blue)}
+.shap{margin-top:22px}
+.shap h3{font-size:14px;font-weight:600;margin-bottom:12px}
+.row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:12px;align-items:center;font-size:13.5px;margin-bottom:8px}
+.tr{position:relative;height:14px}
+.tr::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--line)}
+.tr s{position:absolute;top:0;height:100%}
+.legend{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:6px;padding-left:calc(9.5em + 12px)}
+.advice{margin-top:20px;padding:14px 16px;background:var(--tint);font-size:14px}
+.advice b{display:block;color:var(--blue);margin-bottom:4px}
+.flow{display:grid;gap:22px;margin-top:40px}
+.flow div{padding-top:16px;border-top:1px solid var(--line)}
+.flow b{display:block;font-weight:600;margin-bottom:4px}
+.flow span{color:var(--ink2)}
+@media(max-width:1000px){.ex{grid-template-columns:minmax(0,1fr);gap:40px}}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}.legend{padding-left:calc(7.5em + 12px)}}
+</style>
+<section class="block" id="explain">
+  <div class="wrap ex">
+    <div>
+      <p class="eyebrow mono">Explainability</p>
+      <h2>Every verdict comes with a <span class="b">reason</span> and a next step.</h2>
+      <p class="sub">A black-box score gives the loan officer nothing to discuss with the client. SHIELD turns each prediction into something they can act on.</p>
+      <div class="flow" id="flow"></div>
+    </div>
+    <figure>
+      <div class="app" aria-label="Mock-up of the SHIELD prototype result screen">
+        <div class="bar"><i></i><i></i><i></i><span class="mono">SHIELD · loan assessment</span></div>
+        <div class="body">
+          <div class="verdict"><div><small>Model verdict</small><strong>Financially distressed</strong></div><span class="chip mono">Flag for review</span></div>
+          <div class="shap"><h3>Why: SHAP contribution per ratio</h3><div id="shap"></div>
+            <div class="legend"><span>← toward healthy</span><span>toward distress →</span></div></div>
+          <div class="advice"><b class="mono">Advisory for the SME</b>Reduce reliance on short-term borrowing and rebuild cash reserves; these two ratios pushed the score most toward distress.</div>
+        </div>
+      </div>
+      <figcaption class="small">Illustrative screen with sample values, not real model output.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+.cta{padding:110px 0;background:#154ECD;color:#fff}
+.cta h2{max-width:14ch}
+.cta .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:end}
+.cta p{margin-top:20px;max-width:46ch;color:#fff}
+.facts{display:grid}
+.facts div{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.3)}
+.facts div:first-child{border-top:1px solid rgba(255,255,255,.3)}
+.facts span{color:rgba(255,255,255,.85)}
+.facts b{font-weight:600}
+footer{padding:28px 0;font-size:13px;color:var(--ink2)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media(max-width:860px){.cta .two{grid-template-columns:minmax(0,1fr);gap:40px}.cta{padding:80px 0}}
+</style>
+<section class="cta" id="about">
+  <div class="wrap two">
+    <div>
+      <p class="mono" style="margin-bottom:20px">About me</p>
+      <h2>Alif Asyraf</h2>
+      <p>Final-year Intelligent Systems Engineering (AI) student at Universiti Teknologi MARA, building across machine learning, IoT and software. SHIELD is my final-year project.</p>
+    </div>
+    <div class="facts">
+      <div><span>Degree CGPA</span><b>3.93</b></div>
+      <div><span>Diploma in Computer Science CGPA</span><b>3.91</b></div>
+      <div><span>Scholarship</span><b>Maybank scholar</b></div>
+      <div><span>Project status</span><b>Thesis in final stage, Dec 2026</b></div>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>SHIELD · SME Health Indicator and Evaluator for Loan Decision</span><span>Data: "Bankruptcy Italian Companies 2023" (Kaggle), used as a proxy</span></div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- content ---------- */
+const tech=[["Python","bold"],["scikit-learn","serif"],["RANDOM FOREST","caps"],["XGBoost",""],["SMOTE","mono"],["SHAP","caps"],["Streamlit","serif"],["Groq LLM API","bold"],["CUDA","mono"]];
+const set=tech.map(([t,c])=>`<span class="${c}">${esc(t)}</span>`).join('');
+document.getElementById('track').innerHTML=`<div class="set">${set}</div><div class="set" aria-hidden="true">${set}</div>`;
+
+const steps=[
+ ["data","Start from a proxy dataset","No public Malaysian SME distress dataset exists, so the model learns from 6,819 Italian companies with 96 financial variables.",["6,819 companies","96 variables"]],
+ ["rank","Rank by Information Gain","Score every variable by how well it separates healthy from distressed firms, and keep the top 20.",["Top 20 features"]],
+ ["filter","Keep only what SMEs report","Check the top 20 against Malaysia's MFRS and MPERS reporting standards, backed by a literature review. 7 survive.",["✓ MFRS","✓ MPERS","7 ratios"]],
+ ["balance","Balance the classes","Distressed firms are rare. SMOTE oversampling at 0.50 keeps the model from ignoring them.",["SMOTE 0.50"]],
+ ["model","Train the forest","Random Forest benchmarked against XGBoost, validated with a stratified 80:20 split and 5-fold cross-validation.",["✓ Random Forest","80:20 + 5-fold CV"]],
+ ["explain","Explain every verdict","SHAP shows which ratios drove each prediction; an LLM turns that into advice the officer can pass to the SME.",["✓ SHAP","✓ LLM advisory"]]
+];
+document.getElementById('steps').innerHTML=steps.map(([a,t,d,ch],i)=>`<article class="step" style="--i:${i}"><canvas data-art="${a}" aria-hidden="true"></canvas><div class="step-top"><span class="mono">Step ${i+1} of ${steps.length}</span></div><h3>${esc(t)}</h3><p>${esc(d)}</p><div class="ui">${ch.map(c=>`<span class="chip${c[0]==='✓'?' ok':''}">${esc(c)}</span>`).join('')}</div></article>`).join('');
+
+const cells=(f)=>Array.from({length:40},(_,i)=>`<i${i===f?' class="f" title="Final model"':''}></i>`).join('');
+document.getElementById('rf').innerHTML=cells(19);
+document.getElementById('xgb').innerHTML=cells(-1);
+
+const flow=[["SHAP attributions","Shows which ratios pushed this company toward or away from distress, and by how much."],["LLM advisory","A Groq-hosted LLM writes improvement advice grounded in the SHAP values, for the officer to share with the SME."],["Rubric evaluation","Advice is scored on a rubric (faithful to SHAP, no hallucination, clear) by an LLM judge, then checked by hand."]];
+document.getElementById('flow').innerHTML=flow.map(([t,d])=>`<div><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('');
+
+const shap=[["Short-term debt ratio",.42],["Cash ratio",-.36],["Interest coverage",.22],["Asset turnover",-.14],["Equity ratio",.1]];
+document.getElementById('shap').innerHTML=shap.map(([n,v])=>`<div class="row"><span>${esc(n)}</span><div class="tr"><s style="${v>0?'left:50%':'right:50%'};width:${Math.abs(v)/.42*48}%;background:var(${v>0?'--blue':'--soft'})"></s></div></div>`).join('');
+
+/* ---------- rotating word ---------- */
+const rot=document.getElementById('rot');
+if(!reduce){
+  const words=['loan','credit','lending','financing'];let wi=0;
+  const width=el=>el.offsetWidth/parseFloat(getComputedStyle(rot).fontSize)+'em';
+  addEventListener('load',()=>{rot.style.width=width(rot.firstElementChild)});
+  setInterval(()=>{
+    if(document.hidden||rot.querySelector('.in'))return;
+    const old=rot.firstElementChild,nx=document.createElement('span');
+    nx.textContent=words[wi=(wi+1)%words.length];nx.className='in';rot.append(nx);old.className='out';rot.style.width=width(nx);
+    nx.addEventListener('animationend',()=>{old.remove();nx.className=''},{once:true});
+  },2600);
+}
+
+/* ---------- ordered dither ---------- */
+const LIGHT=['#FEFEFD','#EEF1F5','#DDE3EA','#C9D2DD','#B3C0D2','#8EA9DE','#6B95EE','#4A80F2','#2F6BF0','#1F5BE0','#154ECD'];
+const DARK=['#0a0b0d','#10141c','#161d2a','#1c2638','#223047','#26407a','#2b4fa0','#3060c8','#3f72e6','#5b8af0','#7FA3EC'];
+const NIGHT=['#0b0d12','#121827','#18213a','#1d2b52','#21356b','#264190','#2b4fb0','#3561d6','#4a80f2','#6b95ee','#9db8f2'];
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+const CELL=3;
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function dither(cv,f,pal){
+  const ctx=cv.getContext('2d'),dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(!w||!h)return;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const paths=pal.map(()=>new Path2D());
+  for(let r=0;r*CELL<h;r++)for(let c=0;c*CELL<w;c++){
+    const v=f((c+.5)*CELL,(r+.5)*CELL,w,h);
+    if(v<0)continue;
+    const lvl=Math.min(1,v)*(pal.length-1),lo=Math.floor(lvl);
+    const k=Math.min(pal.length-1,lo+((lvl-lo)>BAYER[(r&3)*4+(c&3)]?1:0));
+    if(k)paths[k].rect(c*CELL,r*CELL,CELL-1,CELL-1);
+  }
+  ctx.clearRect(0,0,w,h);
+  paths.forEach((p,k)=>{if(k){ctx.fillStyle=pal[k];ctx.fill(p)}});
+}
+
+/* ---------- geometry helpers ---------- */
+const clamp=v=>Math.max(0,Math.min(1,v));
+const frac=x=>x-Math.floor(x);
+const hash=(a,b)=>{let h=Math.imul(a,73856093)^Math.imul(b,19349663);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+const seg=(X,Y,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,t=clamp(((X-ax)*dx+(Y-ay)*dy)/(dx*dx+dy*dy));return Math.hypot(X-ax-t*dx,Y-ay-t*dy)};
+
+/* a decision tree standing like a real one: trunk, root split, two splits, four leaves */
+function treeNodes(cx,gy,H){
+  const n0=[cx,gy-.28*H],a=[cx-.27*H,gy-.58*H],b=[cx+.27*H,gy-.58*H];
+  const L=[[a[0]-.14*H,gy-.88*H],[a[0]+.14*H,gy-.88*H],[b[0]-.14*H,gy-.88*H],[b[0]+.14*H,gy-.88*H]];
+  return{base:[cx,gy],n0,a,b,L};
+}
+function tree(X,Y,k,cx,gy,H,t,anim){
+  if(Math.abs(X-cx)>.5*H||Y>gy+.01||Y<gy-H)return -1;
+  const N=treeNodes(cx,gy,H),e=.014*H;
+  if(anim){ /* a sample travels from the trunk to one leaf */
+    const ph=hash(k,7),p=frac(t/2.6+ph),leaf=Math.floor(hash(k,Math.floor(t/2.6+ph))*4);
+    const mid=leaf<2?N.a:N.b,pts=[N.base,N.n0,mid,N.L[leaf]],s=p*3,i=Math.min(2,Math.floor(s)),f=s-i;
+    const px=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,py=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;
+    if(Math.hypot(X-px,Y-py)<.035*H)return 1;
+  }
+  for(let i=0;i<4;i++){const l=N.L[i],d=Math.hypot(X-l[0],Y-l[1]);
+    if(d<.07*H){const bad=hash(k,i)<.3;return bad?(d<.045*H?1:.85):(d<.045*H?.5:.38)}}
+  for(const n of [N.n0,N.a,N.b]){const d=Math.hypot(X-n[0],Y-n[1]);if(d<.055*H)return d<.03*H?.95:.7}
+  if(seg(X,Y,N.base[0],N.base[1],N.n0[0],N.n0[1])<e*1.6)return .8;
+  if(seg(X,Y,N.n0[0],N.n0[1],N.a[0],N.a[1])<e||seg(X,Y,N.n0[0],N.n0[1],N.b[0],N.b[1])<e)return .55;
+  for(let i=0;i<4;i++){const m=i<2?N.a:N.b;if(seg(X,Y,m[0],m[1],N.L[i][0],N.L[i][1])<e)return .5}
+  return -1;
+}
+/* a forest layer: ground plus jittered trees; units are canvas heights */
+function forest(opt){
+  return (x,y,w,h,t)=>{
+    const X=x/h,Y=y/h,gy=opt.g+.025*Math.sin(X*1.7+opt.s);
+    if(Y>gy){const edge=Y-gy<.008;return edge?.55*opt.dim:(.13+.1*Math.sin(X*9+Y*30))*opt.dim}
+    const minX=w>900?w*opt.left/h:-9;
+    const k0=Math.round((X-opt.off)/opt.sp);
+    for(let k=k0-1;k<=k0+1;k++){
+      const cx=opt.off+k*opt.sp+(hash(k,opt.s*10|0)-.5)*opt.sp*.35;
+      if(cx<minX)continue;
+      const H=opt.H*(.78+.4*hash(k,3)),g2=opt.g+.025*Math.sin(cx*1.7+opt.s);
+      const v=tree(X,Y,k,cx,g2,H,t,opt.anim);
+      if(v>=0)return v*opt.dim;
+    }
+    return -1;
+  };
+}
+const farF=forest({g:.84,H:.36,sp:.3,off:.1,s:2,dim:.5,left:.38,anim:false});
+const nearF=forest({g:.95,H:.66,sp:.44,off:.12,s:0,dim:1,left:.53,anim:true});
+
+/* ---------- step card art (on the dark card) ---------- */
+const ART={
+  data:(x,y,w,h)=>{const u=x/w,v=y/h,c=Math.floor(u*16),r=Math.floor(v*9);if(u<.18)return -1;const fu=frac(u*16),fv=frac(v*9);if(fu<.25||fv<.3)return -1;return .2+.75*hash(c,r)},
+  rank:(x,y,w,h)=>{const u=x/w,v=y/h,i=Math.floor(v*10-1);if(i<0||i>7||frac(v*10)<.35)return -1;const len=.86-i*.085;return u>.3&&u<.3+len*.7?(i<3?1:.45):-1},
+  filter:(x,y,w,h)=>{const u=x/w,v=y/h-.5;
+    for(let i=0;i<20;i++){const yy=(i-9.5)*.042;if(Math.hypot(u-.3,v-yy)<.016)return [0,1,3,4,6,9,13].includes(i)?1:.35}
+    if(u>.38&&u<.62){const half=.44-(u-.38)*1.6;if(Math.abs(Math.abs(v)-half)<.008)return .6}
+    for(let i=0;i<7;i++){const yy=(i-3)*.045;if(Math.hypot(u-.78,v-yy)<.018)return 1}return -1},
+  balance:(x,y,w,h)=>{const u=x/w,v=y/h;if(v>.86||v<.2)return v>.86&&v<.875&&u>.3?.5:-1;
+    if(u>.4&&u<.55)return .5;if(u>.65&&u<.8)return v>.68?1:(frac(u*40)<.5)!==(frac(v*24)<.5)?.85:.15;return -1},
+  model:(x,y,w,h,t)=>{const X=x/h,Y=y/h,W=w/h,sp=W*.62/5;for(let k=0;k<5;k++){const v=tree(X,Y,k+20,W*.36+sp*(k+.5),.9,.62,t,false);if(v>=0)return v}return Y>.9&&Y<.91&&X>W*.36?.5:-1},
+  explain:(x,y,w,h)=>{const u=x/w,v=y/h,vals=[.42,-.36,.22,-.14,.1,-.06],i=Math.floor((v-.18)*10);
+    if(Math.abs(u-.66)<.003&&v>.12&&v<.84)return .6;
+    if(i<0||i>5||frac((v-.18)*10)<.35)return -1;const len=vals[i]*.7;
+    return (len>0?u>.66&&u<.66+len:u<.66&&u>.66+len)?(len>0?1:.5):-1}
+};
+
+/* ---------- run the art ---------- */
+const far=document.getElementById('far'),near=document.getElementById('near');
+const heroPal=()=>isDark()?DARK:LIGHT;
+const drawFar=()=>dither(far,farF,heroPal());
+let T=0;const drawNear=()=>dither(near,(x,y,w,h)=>nearF(x,y,w,h,T),heroPal());
+const cards=[...document.querySelectorAll('.step canvas')];
+const drawCards=()=>cards.forEach(c=>dither(c,(x,y,w,h)=>ART[c.dataset.art](x,y,w,h,0),NIGHT));
+const drawAll=()=>{drawFar();drawNear();drawCards()};
+const ro=new ResizeObserver(()=>drawAll());
+ro.observe(document.getElementById('scene'));cards.forEach(c=>ro.observe(c));
+const mo=new MutationObserver(()=>{drawFar();drawNear()});
+mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawFar();drawNear()});
+
+if(!reduce){
+  let on=true,last=0,raf=0;
+  const tick=now=>{if(!on)return;if(now-last>66){last=now;T=now/1000;drawNear()}raf=requestAnimationFrame(tick)};
+  const io=new IntersectionObserver(([e])=>{on=e.isIntersecting;cancelAnimationFrame(raf);if(on)raf=requestAnimationFrame(tick)});
+  io.observe(document.getElementById('scene'));
+  /* parallax: the far ridge drifts more than the near one */
+  let ticking=false;
+  addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const s=Math.min(scrollY,900);far.style.transform=`translateY(${s*.18}px)`;near.style.transform=`translateY(${s*.06}px)`;ticking=false})},{passive:true});
+}
+}
+</script>
+</body>
+</html>
