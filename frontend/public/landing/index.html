@@ -347,15 +347,16 @@ function treeNodes(cx,gy,H){
   const L=[[a[0]-.14*H,gy-.88*H],[a[0]+.14*H,gy-.88*H],[b[0]-.14*H,gy-.88*H],[b[0]+.14*H,gy-.88*H]];
   return{base:[cx,gy],n0,a,b,L};
 }
+/* a sample travels from the trunk to one leaf */
+function samplePos(k,N,t){
+  const ph=hash(k,7),p=frac(t/2.6+ph),leaf=Math.floor(hash(k,Math.floor(t/2.6+ph))*4);
+  const mid=leaf<2?N.a:N.b,pts=[N.base,N.n0,mid,N.L[leaf]],s=p*3,i=Math.min(2,Math.floor(s)),f=s-i;
+  return[pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f];
+}
 function tree(X,Y,k,cx,gy,H,t,anim){
   if(Math.abs(X-cx)>.5*H||Y>gy+.01||Y<gy-H)return -1;
   const N=treeNodes(cx,gy,H),e=.014*H;
-  if(anim){ /* a sample travels from the trunk to one leaf */
-    const ph=hash(k,7),p=frac(t/2.6+ph),leaf=Math.floor(hash(k,Math.floor(t/2.6+ph))*4);
-    const mid=leaf<2?N.a:N.b,pts=[N.base,N.n0,mid,N.L[leaf]],s=p*3,i=Math.min(2,Math.floor(s)),f=s-i;
-    const px=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,py=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;
-    if(Math.hypot(X-px,Y-py)<.035*H)return 1;
-  }
+  if(anim){const[px,py]=samplePos(k,N,t);if(Math.hypot(X-px,Y-py)<.035*H)return 1}
   for(let i=0;i<4;i++){const l=N.L[i],d=Math.hypot(X-l[0],Y-l[1]);
     if(d<.07*H){const bad=hash(k,i)<.3;return bad?(d<.045*H?1:.85):(d<.045*H?.5:.38)}}
   for(const n of [N.n0,N.a,N.b]){const d=Math.hypot(X-n[0],Y-n[1]);if(d<.055*H)return d<.03*H?.95:.7}
@@ -382,7 +383,8 @@ function forest(opt){
   };
 }
 const farF=forest({g:.84,H:.36,sp:.3,off:.1,s:2,dim:.5,left:.38,anim:false});
-const nearF=forest({g:.95,H:.66,sp:.44,off:.12,s:0,dim:1,left:.53,anim:true});
+const NEAR={g:.95,H:.66,sp:.44,off:.12,s:0,dim:1,left:.53};
+const nearF=forest({...NEAR,anim:false}); /* trees only; the moving samples are drawn on top each frame */
 
 /* ---------- step card art (on the dark card) ---------- */
 const ART={
@@ -413,7 +415,24 @@ const contours=(x,y,w,h,t)=>{const u=x/w,v=y/h,a=w/h;
 const far=document.getElementById('far'),near=document.getElementById('near');
 const heroPal=()=>isDark()?DARK:LIGHT;
 const drawFar=()=>dither(far,farF,heroPal());
-let T=0;const drawNear=()=>dither(near,(x,y,w,h)=>nearF(x,y,w,h,T),heroPal());
+let T=0;
+/* Redrawing the whole forest takes ~100ms and stalls the headline's word slide,
+   so the trees are drawn once and cached; each frame only repaints the samples. */
+const nearBase=document.createElement('canvas');
+const drawSamples=()=>{
+  const ctx=near.getContext('2d'),dpr=devicePixelRatio||1,w=near.clientWidth,h=near.clientHeight;
+  if(!w||!h||!nearBase.width)return;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,near.width,near.height);ctx.drawImage(nearBase,0,0);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const pal=heroPal(),o=NEAR,minX=w>900?w*o.left/h:-9;ctx.fillStyle=pal[pal.length-1];
+  for(let k=Math.floor(-o.off/o.sp)-1;k<=Math.ceil((w/h-o.off)/o.sp)+1;k++){
+    const cx=o.off+k*o.sp+(hash(k,o.s*10|0)-.5)*o.sp*.35;if(cx<minX)continue;
+    const H=o.H*(.78+.4*hash(k,3)),[px,py]=samplePos(k,treeNodes(cx,o.g+.025*Math.sin(cx*1.7+o.s),H),T),R=.035*H;
+    for(let r=Math.floor((py-R)*h/CELL);r<=(py+R)*h/CELL;r++)for(let c=Math.floor((px-R)*h/CELL);c<=(px+R)*h/CELL;c++)
+      if(Math.hypot((c+.5)*CELL/h-px,(r+.5)*CELL/h-py)<R)ctx.fillRect(c*CELL,r*CELL,CELL-1,CELL-1);
+  }
+};
+const drawNear=()=>{dither(near,(x,y,w,h)=>nearF(x,y,w,h,0),heroPal());nearBase.width=near.width;nearBase.height=near.height;nearBase.getContext('2d').drawImage(near,0,0);drawSamples()};
 const cards=[...document.querySelectorAll('.step canvas')];
 const drawCards=()=>cards.forEach(c=>dither(c,(x,y,w,h)=>ART[c.dataset.art](x,y,w,h,0),NIGHT));
 const aboutCv=document.getElementById('aboutArt');
@@ -427,12 +446,12 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawFa
 
 if(!reduce){
   let on=true,last=0,raf=0;
-  const tick=now=>{if(!on)return;if(now-last>66){last=now;T=now/1000;drawNear()}raf=requestAnimationFrame(tick)};
+  const tick=now=>{if(!on)return;if(now-last>33){last=now;T=now/1000;drawSamples()}raf=requestAnimationFrame(tick)};
   const io=new IntersectionObserver(([e])=>{on=e.isIntersecting;cancelAnimationFrame(raf);if(on)raf=requestAnimationFrame(tick)});
   io.observe(document.getElementById('scene'));
   /* About contours drift slowly, only while the band is on screen */
   let aOn=false,aLast=0,aRaf=0;
-  const aTick=now=>{if(!aOn)return;if(now-aLast>66){aLast=now;TA=now/1000;drawAbout()}aRaf=requestAnimationFrame(aTick)};
+  const aTick=now=>{if(!aOn)return;if(now-aLast>33){aLast=now;TA=now/1000*1.8;drawAbout()}aRaf=requestAnimationFrame(aTick)};
   new IntersectionObserver(([e])=>{aOn=e.isIntersecting;cancelAnimationFrame(aRaf);if(aOn)aRaf=requestAnimationFrame(aTick)}).observe(aboutCv);
   /* parallax: the far ridge drifts more than the near one */
   let ticking=false;
