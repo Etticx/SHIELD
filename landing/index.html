@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SHIELD project showcase</title>
-<meta name="claude:search" content="A one-page case study for SHIELD, a machine-learning early warning system that predicts SME financial distress for loan decisions. Readers scroll through a dot-dithered forest of decision trees, a tech marquee, stacking pipeline cards, an 80-experiment grid, a mock prototype screen with SHAP bars, and an about band. Ivory and royal blue, minimal, portfolio landing page for recruiters.">
+<meta name="claude:search" content="A one-page case study for SHIELD, a machine-learning early warning system that predicts SME financial distress for loan decisions. Readers scroll through a dot-dithered forest of decision trees, a tech marquee, stacking pipeline cards, an 80-experiment grid, a mock prototype screen with SHAP bars, and an about band. Cream, yellow and charcoal, minimal, portfolio landing page for recruiters.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#FEFEFD,#0a0b0d);--ink:light-dark(#080808,#F2F3F5);--ink2:light-dark(#4a4a48,#a6abb3);--line:light-dark(#e6e6e3,#23262c);--blue:light-dark(#154ECD,#5b8af0);--soft:light-dark(#7FA3EC,#9db8f2);--tint:light-dark(#eef3fd,#121a2c);--card:light-dark(#ffffff,#111318)}
+:root{color-scheme:light;--bg:light-dark(#FCFAF8,#141311);--ink:light-dark(#1A1A1A,#F2EFEA);--ink2:light-dark(#6B6B6B,#a8a39a);--line:light-dark(#E8E4DE,#2c2924);--blue:#FFD100;--blue-h:#E6BC00;--gold:light-dark(#8A6A00,#FFD100);--soft:light-dark(#B8B2AA,#6b665e);--tint:light-dark(#FFF8DB,#2a2412);--card:light-dark(#ffffff,#1c1a17);--hl:light-dark(#FFE680,#7a6200)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
@@ -18,11 +18,11 @@ a{color:inherit;text-decoration:none}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .wrap{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:0 40px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--blue);transition:background .2s}
-.btn-p{background:var(--blue);color:#fff}.btn-p:hover{background:#0f3fae}
-.btn-g{color:var(--blue);background:var(--bg)}.btn-g:hover{background:var(--tint)}
-.eyebrow{color:var(--blue);margin-bottom:20px}
+.btn-p{background:var(--blue);color:#1A1A1A}.btn-p:hover{background:var(--blue-h)}
+.btn-g{color:var(--ink);background:var(--bg);border-color:var(--soft)}.btn-g:hover{border-color:var(--blue)}.btn-g:hover{background:var(--tint)}
+.eyebrow{color:var(--gold);margin-bottom:20px}
 h2{font-size:clamp(32px,4.4vw,58px);font-weight:500;line-height:1.04;letter-spacing:-.035em}
-h2 .b{color:var(--blue)}
+h1 .b,h2 .b{background:linear-gradient(transparent 62%,var(--hl) 62%,var(--hl) 92%,transparent 92%)}
 .sub{margin-top:20px;max-width:440px;color:var(--ink2)}
 .block{padding:120px 0;border-top:1px solid var(--line)}
 .chip{border:1px solid var(--line);padding:6px 10px;font-size:13px}
@@ -42,12 +42,12 @@ h2 .b{color:var(--blue)}
 nav{position:relative;display:flex;align-items:center;gap:28px;padding:20px 0;font-size:14px}
 nav::after{content:"";position:absolute;left:50%;bottom:0;width:100vw;height:1px;background:var(--line);transform:translateX(-50%)}
 .logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:-.01em;min-height:44px}
-.logo svg{color:var(--blue)}
+.logo img{width:32px;height:32px}
 .links{margin-left:auto;display:flex;align-items:center;gap:28px;color:var(--ink2)}
 .links a:hover{color:var(--ink)}
-.links .btn{min-height:36px;padding:0 14px;color:#fff}
+.links .btn{min-height:36px;padding:0 14px;color:#1A1A1A}
 h1{font-size:clamp(40px,7vw,104px);font-weight:500;line-height:1;letter-spacing:-.045em;margin-top:56px;max-width:11em}
-h1 .b{color:var(--blue)}h1 .s{color:var(--soft)}
+h1 .s{color:var(--ink2)}
 h1 .line{display:block;overflow:hidden;padding-bottom:.2em;margin-bottom:-.2em}
 h1 .line>span{display:inline-block;transform:translateY(110%);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
 h1 .line+.line>span{animation-delay:.12s}
@@ -69,7 +69,7 @@ h1 .line+.line>span{animation-delay:.12s}
   <div id="scene" aria-hidden="true"><canvas id="far"></canvas><canvas id="near"></canvas></div>
   <div class="wrap">
     <nav>
-      <a class="logo" href="#top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>SHIELD</a>
+      <a class="logo" href="#top"><img src="hawk.png" alt="" width="32" height="32">SHIELD</a>
       <div class="links">
         <a href="#how">How it works</a><a href="#experiments">Experiments</a><a href="#explain">Explainability</a>
         <a class="btn btn-p mono" href="#about">About me <span aria-hidden="true">&rarr;</span></a>
@@ -106,7 +106,7 @@ h1 .line+.line>span{animation-delay:.12s}
 .stats div{padding:40px 24px 40px 0}
 .stats div+div{padding-left:24px;border-left:1px solid var(--line)}
 .stats b{display:block;font-size:clamp(40px,5vw,72px);font-weight:500;letter-spacing:-.04em;line-height:1}
-.stats .k b{color:var(--blue)}
+.stats .k b{color:var(--gold)}
 .stats span{display:block;margin-top:10px;color:var(--ink2);font-size:14px;max-width:22ch}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){padding-left:0;border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}}
 </style>
@@ -122,16 +122,16 @@ h1 .line+.line>span{animation-delay:.12s}
 <style>
 .how-grid{display:grid;grid-template-columns:5fr 7fr;gap:64px}
 .pin{position:sticky;top:110px}
-.step{position:sticky;top:calc(110px + var(--i) * 20px);display:flex;flex-direction:column;min-height:340px;margin-bottom:120px;padding:32px;background:#0b0d12;color:#fff;overflow:hidden;box-shadow:0 -10px 30px rgba(8,8,8,.08)}
+.step{position:sticky;top:calc(110px + var(--i) * 20px);display:flex;flex-direction:column;min-height:340px;margin-bottom:120px;padding:32px;background:#1A1A1A;color:#fff;overflow:hidden;box-shadow:0 -10px 30px rgba(26,26,26,.08)}
 .step:last-child{margin-bottom:0}
 .step canvas{position:absolute;right:0;top:0;width:62%;height:100%;opacity:.95}
 .step>*:not(canvas){position:relative}
-.step-top{display:flex;justify-content:space-between;color:#9db8f2}
+.step-top{display:flex;justify-content:space-between;color:#FFD100}
 .step h3{margin-top:auto;padding-top:56px;font-size:28px;font-weight:500;letter-spacing:-.02em}
 .step p{margin-top:10px;max-width:440px;color:rgba(255,255,255,.8)}
 .step .ui{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .step .chip{color:#fff;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08)}
-.step .chip.ok{background:#154ECD;border-color:transparent}
+.step .chip.ok{background:#FFD100;color:#1A1A1A;border-color:transparent}
 @media(max-width:1000px){.how-grid{grid-template-columns:minmax(0,1fr);gap:40px}.pin{position:static}}
 @media(max-width:760px){.step{min-height:300px;padding:24px;margin-bottom:72px;top:calc(72px + var(--i) * 14px)}.step h3{font-size:24px}.step canvas{width:100%;opacity:.4}}
 </style>
@@ -152,7 +152,7 @@ h1 .line+.line>span{animation-delay:.12s}
 .grids h3{font-size:15px;font-weight:600;margin-bottom:12px}
 .cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 .cells i{aspect-ratio:1;background:var(--tint);border:1px solid var(--line)}
-.cells i.f{background:var(--blue);border-color:var(--blue)}
+.cells i.f{background:var(--blue);border-color:#1A1A1A}
 .axis{display:flex;justify-content:space-between;margin-top:10px;color:var(--ink2);font-size:13px}
 .rules{display:grid;gap:22px;margin-top:40px}
 .rules div{padding-top:16px;border-top:1px solid var(--line)}
@@ -179,14 +179,14 @@ h1 .line+.line>span{animation-delay:.12s}
         <div><h3>Random Forest</h3><div class="cells" id="rf"></div><div class="axis"><span>8 protocols →</span><span>5 SMOTE ratios ↓</span></div></div>
         <div><h3>XGBoost</h3><div class="cells" id="xgb"></div><div class="axis"><span>8 protocols →</span><span>5 SMOTE ratios ↓</span></div></div>
       </div>
-      <p class="small">Each square is one experiment; the blue one is the final model. Square positions are illustrative.</p>
+      <p class="small">Each square is one experiment; the yellow one is the final model. Square positions are illustrative.</p>
     </div>
   </div>
 </section>
 
 <style>
 .ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:64px;align-items:center}
-.app{background:var(--card);border:1px solid var(--line);box-shadow:0 30px 70px -30px rgba(21,78,205,.4)}
+.app{background:var(--card);border:1px solid var(--line);box-shadow:0 30px 70px -30px rgba(26,26,26,.3)}
 .bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink2)}
 .bar i{width:9px;height:9px;border-radius:50%;background:var(--line)}
 .bar span{margin-left:8px}
@@ -194,7 +194,7 @@ h1 .line+.line>span{animation-delay:.12s}
 .verdict{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .verdict small{display:block;font-size:13px;color:var(--ink2)}
 .verdict strong{font-size:26px;font-weight:500;letter-spacing:-.02em}
-.verdict .chip{color:#fff;background:var(--blue);border-color:var(--blue)}
+.verdict .chip{color:#1A1A1A;background:var(--blue);border-color:var(--blue)}
 .shap{margin-top:22px}
 .shap h3{font-size:14px;font-weight:600;margin-bottom:12px}
 .row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:12px;align-items:center;font-size:13.5px;margin-bottom:8px}
@@ -203,7 +203,7 @@ h1 .line+.line>span{animation-delay:.12s}
 .tr s{position:absolute;top:0;height:100%}
 .legend{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:6px;padding-left:calc(9.5em + 12px)}
 .advice{margin-top:20px;padding:14px 16px;background:var(--tint);font-size:14px}
-.advice b{display:block;color:var(--blue);margin-bottom:4px}
+.advice b{display:block;color:var(--gold);margin-bottom:4px}
 .flow{display:grid;gap:22px;margin-top:40px}
 .flow div{padding-top:16px;border-top:1px solid var(--line)}
 .flow b{display:block;font-weight:600;margin-bottom:4px}
@@ -235,14 +235,14 @@ h1 .line+.line>span{animation-delay:.12s}
 </section>
 
 <style>
-.cta{padding:110px 0;background:#154ECD;color:#fff}
+.cta{padding:110px 0;background:#FFD100;color:#1A1A1A}
 .cta h2{max-width:14ch}
 .cta .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:end}
-.cta p{margin-top:20px;max-width:46ch;color:#fff}
+.cta p{margin-top:20px;max-width:46ch;color:#1A1A1A}
 .facts{display:grid}
-.facts div{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.3)}
-.facts div:first-child{border-top:1px solid rgba(255,255,255,.3)}
-.facts span{color:rgba(255,255,255,.85)}
+.facts div{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid rgba(26,26,26,.25)}
+.facts div:first-child{border-top:1px solid rgba(26,26,26,.25)}
+.facts span{color:rgba(26,26,26,.75)}
 .facts b{font-weight:600}
 footer{padding:28px 0;font-size:13px;color:var(--ink2)}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
@@ -310,12 +310,12 @@ if(!reduce){
 }
 
 /* ---------- ordered dither ---------- */
-const LIGHT=['#FEFEFD','#EEF1F5','#DDE3EA','#C9D2DD','#B3C0D2','#8EA9DE','#6B95EE','#4A80F2','#2F6BF0','#1F5BE0','#154ECD'];
-const DARK=['#0a0b0d','#10141c','#161d2a','#1c2638','#223047','#26407a','#2b4fa0','#3060c8','#3f72e6','#5b8af0','#7FA3EC'];
-const NIGHT=['#0b0d12','#121827','#18213a','#1d2b52','#21356b','#264190','#2b4fb0','#3561d6','#4a80f2','#6b95ee','#9db8f2'];
+const LIGHT=['#FCFAF8','#F4EFE6','#ECE4D4','#E4D8C0','#EED98A','#F7D54A','#FFD100','#E6BC00','#B8960A','#5E4E1A','#1A1A1A'];
+const DARK=['#141311','#1c1a16','#24211b','#2e2a20','#3d3522','#5a4a1c','#7d6514','#a8870c','#d4ac05','#FFD100','#FFE066'];
+const NIGHT=['#1A1A1A','#211f1a','#2a261d','#35301f','#453c20','#5e4f1d','#7d6716','#a3850e','#cfa807','#FFD100','#FFE066'];
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 const CELL=3;
-const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'};
 function dither(cv,f,pal){
   const ctx=cv.getContext('2d'),dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
   if(!w||!h)return;
