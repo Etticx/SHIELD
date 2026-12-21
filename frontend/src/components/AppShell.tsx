@@ -5,7 +5,7 @@
 // Gates the app: login page → splash → dashboard.
 //
 // States:
-//   not logged in              → LoginPage
+//   not logged in              → landing page (iframe), or LoginPage on /?login
 //   logged in + splashPending  → SplashScreen (over the dashboard)
 //   logged in + splash done    → Navbar + dashboard (children)
 //
@@ -17,14 +17,30 @@ import { useAuth } from "@/lib/auth";
 import SplashScreen from "@/components/SplashScreen";
 import LoginPage from "@/components/LoginPage";
 import Navbar from "@/components/Navbar";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const { isLoggedIn, splashPending } = useAuth();
 
-  // ---- Not logged in → show login page only ----
+  // AuthProvider renders nothing until hydrated, so window is always defined here.
+  const wantsLogin = new URLSearchParams(window.location.search).has("login");
+
+  // Drop ?login once signed in, so logging out lands on the landing page again.
+  useEffect(() => {
+    if (isLoggedIn && wantsLogin) window.history.replaceState(null, "", "/");
+  }, [isLoggedIn, wantsLogin]);
+
+  // ---- Not logged in → landing page; its "Log in" button links to /?login ----
   if (!isLoggedIn) {
-    return <LoginPage />;
+    if (wantsLogin) return <LoginPage />;
+    // Static page in public/landing keeps its own CSS and canvas script out of the app's styles.
+    return (
+      <iframe
+        src="/landing/index.html"
+        title="SHIELD"
+        className="fixed inset-0 w-full h-full border-0"
+      />
+    );
   }
 
   // ---- Logged in + splash needs to play ----

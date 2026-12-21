@@ -154,9 +154,14 @@ export default function LoginPage() {
               priority
               style={{ objectFit: "contain" }}
             />
-            <span className="text-[11px] text-brand-muted font-medium tracking-wide uppercase">
-              Internal Systems Portal
-            </span>
+            <div className="flex items-center gap-6">
+              <span className="text-[11px] text-brand-muted font-medium tracking-wide uppercase">
+                Internal Systems Portal
+              </span>
+              <a href="/" className="text-sm text-brand-muted hover:text-brand-charcoal transition-colors">
+                &larr; Back to home
+              </a>
+            </div>
           </div>
 
           {/* ---- Login card ---- */}
