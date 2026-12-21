@@ -432,7 +432,7 @@ if(!reduce){
   io.observe(document.getElementById('scene'));
   /* About contours drift slowly, only while the band is on screen */
   let aOn=false,aLast=0,aRaf=0;
-  const aTick=now=>{if(!aOn)return;if(now-aLast>66){aLast=now;TA=now/1000;drawAbout()}aRaf=requestAnimationFrame(aTick)};
+  const aTick=now=>{if(!aOn)return;if(now-aLast>33){aLast=now;TA=now/1000*1.8;drawAbout()}aRaf=requestAnimationFrame(aTick)};
   new IntersectionObserver(([e])=>{aOn=e.isIntersecting;cancelAnimationFrame(aRaf);if(aOn)aRaf=requestAnimationFrame(aTick)}).observe(aboutCv);
   /* parallax: the far ridge drifts more than the near one */
   let ticking=false;
