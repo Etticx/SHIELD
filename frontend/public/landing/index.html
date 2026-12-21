@@ -200,6 +200,7 @@ h1 .line+.line>span{animation-delay:.12s}
 .shap h3{font-size:14px;font-weight:600;margin-bottom:12px}
 .row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:12px;align-items:center;font-size:13.5px;margin-bottom:8px}
 .tr{position:relative;height:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tr::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--line)}
 .tr s{position:absolute;top:0;height:100%}
 .legend{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:6px;padding-left:calc(9.5em + 12px)}
@@ -293,8 +294,8 @@ document.getElementById('xgb').innerHTML=cells(-1);
 const flow=[["SHAP attributions","Shows which ratios pushed this company toward or away from distress, and by how much."],["LLM advisory","A Groq-hosted LLM writes improvement advice grounded in the SHAP values, for the officer to share with the SME."],["Rubric evaluation","Advice is scored on a rubric (faithful to SHAP, no hallucination, clear) by an LLM judge, then checked by hand."]];
 document.getElementById('flow').innerHTML=flow.map(([t,d])=>`<div><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('');
 
-const shap=[["Short-term debt ratio",.42],["Cash ratio",-.36],["Interest coverage",.22],["Asset turnover",-.14],["Equity ratio",.1]];
-document.getElementById('shap').innerHTML=shap.map(([n,v])=>`<div class="row"><span>${esc(n)}</span><div class="tr"><s style="${v>0?'left:50%':'right:50%'};width:${Math.abs(v)/.42*48}%;background:var(${v>0?'--blue':'--soft'})"></s></div></div>`).join('');
+const shap=[["Short-term debt ratio",.42],["Cash ratio",.36],["Interest coverage",.22],["Asset turnover",-.14],["Equity ratio",.1]];
+document.getElementById('shap').innerHTML=shap.map(([n,v])=>`<div class="row"><span>${esc(n)}<span class="sr">: ${v>0?'+':'−'}${Math.abs(v).toFixed(2)}, toward ${v>0?'distress':'healthy'}</span></span><div class="tr" aria-hidden="true"><s style="${v>0?'left:50%':'right:50%'};width:${Math.abs(v)/.42*48}%;background:var(${v>0?'--blue':'--soft'})"></s></div></div>`).join('');
 
 /* ---------- rotating word ---------- */
 const rot=document.getElementById('rot');

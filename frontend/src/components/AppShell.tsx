@@ -27,7 +27,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   // Drop ?login once signed in, so logging out lands on the landing page again.
   useEffect(() => {
-    if (isLoggedIn && wantsLogin) window.history.replaceState(null, "", "/");
+    if (!isLoggedIn || !wantsLogin) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("login");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   }, [isLoggedIn, wantsLogin]);
 
   // ---- Not logged in → landing page; its "Log in" button links to /?login ----
