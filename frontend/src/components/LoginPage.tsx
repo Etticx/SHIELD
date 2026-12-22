@@ -2,14 +2,16 @@
 
 // =============================================================================
 // SHIELD — LoginPage Component
-// JuneBank corporate login screen with eagle watermark background.
+// Narrow centred sign-in form under a ruled header.
 // =============================================================================
 
 import { useState, useCallback } from "react";
-import Image from "next/image";
-import { AlertTriangle } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import Modal from "@/components/Modal";
+
+const FOCUS = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-charcoal";
+const LINK = `text-brand-charcoal underline underline-offset-4 hover:decoration-2 ${FOCUS}`;
+const INPUT = `w-full bg-white border border-[#8A857D] aria-[invalid=true]:border-risk-critical px-3 py-2.5 text-base text-brand-charcoal ${FOCUS}`;
 
 // ---------------------------------------------------------------------------
 // Help Modal
@@ -18,54 +20,35 @@ function HelpModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Account help" onClose={onClose}>
 
-        {/* Item 1 — Access Request */}
-        <div className="flex gap-4">
-          <div className="shrink-0 w-9 h-9 rounded-full bg-brand-yellow/20 flex items-center justify-center">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-brand-charcoal mb-1">New Access Request</p>
-            <p className="text-sm text-brand-muted leading-relaxed">
-              For system access, please refer to your superior{" "}
-              <span className="font-semibold text-brand-charcoal">(Manager and above)</span> to
-              submit an access request on your behalf.
-            </p>
-          </div>
+        <div>
+          <p className="font-bold text-brand-charcoal mb-1">New access request</p>
+          <p className="text-sm text-brand-muted leading-relaxed">
+            For system access, please refer to your superior{" "}
+            <span className="font-bold text-brand-charcoal">(Manager and above)</span> to
+            submit an access request on your behalf.
+          </p>
         </div>
 
         <div className="h-px bg-brand-border" />
 
-        {/* Item 2 — Forgot Password */}
-        <div className="flex gap-4">
-          <div className="shrink-0 w-9 h-9 rounded-full bg-brand-yellow/20 flex items-center justify-center">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-brand-charcoal mb-1">Forgotten Password</p>
-            <p className="text-sm text-brand-muted leading-relaxed">
-              If you have forgotten your password, please{" "}
-              <button
-                className="text-brand-charcoal font-semibold underline underline-offset-2 hover:text-brand-yellow transition-colors"
-                onClick={() => alert("Password reset flow coming soon.")}
-              >
-                click here to reset your password
-              </button>
-              . You will be asked to verify your registered email address.
-            </p>
-          </div>
+        <div>
+          <p className="font-bold text-brand-charcoal mb-1">Forgotten password</p>
+          <p className="text-sm text-brand-muted leading-relaxed">
+            If you have forgotten your password, please{" "}
+            <button
+              type="button"
+              className={LINK}
+              onClick={() => alert("Password reset flow coming soon.")}
+            >
+              click here to reset your password
+            </button>
+            . You will be asked to verify your registered email address.
+          </p>
         </div>
 
         <div className="h-px bg-brand-border" />
 
-        <p className="text-[11px] text-brand-muted text-center">
+        <p className="text-sm text-brand-muted">
           JuneBank IT Support &nbsp;·&nbsp; Internal Use Only
         </p>
     </Modal>
@@ -106,199 +89,84 @@ export default function LoginPage() {
   );
 
   return (
-    <>
+    // The Tailwind font names do not match the ones next/font registers, so Lato is set by variable here.
+    <div className="flex min-h-screen flex-col bg-brand-cream text-brand-charcoal [font-family:var(--font-lato),system-ui,sans-serif]">
       {showHelp && <HelpModal onClose={() => setShowHelp(false)} />}
 
-      {/* Full-page cream background */}
-      <div className="min-h-screen bg-brand-cream flex flex-col relative overflow-hidden">
+      <header className="flex flex-wrap items-center gap-x-7 gap-y-1 border-b border-brand-border px-5 py-4 sm:px-10">
+        <span className="text-xl font-bold [font-family:var(--font-ubuntu),system-ui,sans-serif]">SHIELD</span>
+        <span className="text-brand-muted">JuneBank internal systems</span>
+        <a href="/" className={`sm:ml-auto ${LINK}`}>Back to home</a>
+      </header>
 
-        {/* ---- Eagle watermark — same treatment as the dashboard ---- */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            pointerEvents: "none",
-            userSelect: "none",
-          }}
-        >
-          <Image
-            src="/JuneBankEagle.png"
-            alt=""
-            width={780}
-            height={780}
-            priority
-            style={{
-              opacity: 0.06,
-              filter: "grayscale(1) contrast(0.8)",
-              pointerEvents: "none",
-              userSelect: "none",
-            }}
-          />
-        </div>
+      <main className="m-auto w-full max-w-[420px] px-5 py-11">
+        <h1 className="mb-7 text-[2.125rem] font-medium leading-tight tracking-tight">Analyst sign-in</h1>
 
-        {/* ---- All content above the watermark ---- */}
-        <div className="relative flex flex-col min-h-screen" style={{ zIndex: 1 }}>
-
-          {/* ---- Top bar ---- */}
-          <div className="w-full border-b border-brand-border bg-brand-panel/80 px-8 py-4 flex items-center justify-between backdrop-blur-sm">
-            <Image
-              src="/JuneBank.png"
-              alt="JuneBank"
-              width={148}
-              height={40}
-              priority
-              style={{ objectFit: "contain" }}
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="mb-5">
+            <label htmlFor="username" className="mb-1 block font-bold">Username</label>
+            <input
+              id="username"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              autoFocus
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              aria-invalid={!!error}
+              aria-describedby={error ? "login-error" : undefined}
+              className={INPUT}
             />
-            <div className="flex items-center gap-6">
-              <span className="text-[11px] text-brand-muted font-medium tracking-wide uppercase">
-                Internal Systems Portal
-              </span>
-              <a href="/" className="text-sm text-brand-muted hover:text-brand-charcoal transition-colors">
-                &larr; Back to home
-              </a>
-            </div>
           </div>
 
-          {/* ---- Login card ---- */}
-          <div className="flex-1 flex items-center justify-center px-4 py-12">
-            <div className="w-full max-w-sm">
-
-              <div className="bg-brand-panel rounded-2xl shadow-card border border-brand-border overflow-hidden">
-
-                {/* Yellow accent bar */}
-                <div className="h-1 w-full bg-brand-yellow" />
-
-                <div className="px-8 py-8 flex flex-col gap-6">
-
-                  {/* Heading */}
-                  <div className="flex flex-col gap-1">
-                    <p className="text-[11px] uppercase tracking-widest text-brand-muted font-semibold">
-                      SHIELD — Risk Evaluation Platform
-                    </p>
-                    <h1 className="text-2xl font-bold text-brand-charcoal font-heading">
-                      Sign In
-                    </h1>
-                    <p className="text-sm text-brand-muted">
-                      Use your JuneBank credentials to continue.
-                    </p>
-                  </div>
-
-                  {/* Error banner */}
-                  {error && (
-                    <div className="px-3 py-2.5 bg-risk-highBg border border-risk-high/30 rounded-lg
-                                    text-risk-high text-sm flex items-center gap-2">
-                      <AlertTriangle size={14} />
-                      <span>{error}</span>
-                    </div>
-                  )}
-
-                  {/* Form */}
-                  <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-
-                    {/* Username */}
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor="username" className="text-xs font-semibold text-brand-charcoal uppercase tracking-wide">
-                        Username
-                      </label>
-                      <input
-                        id="username"
-                        type="text"
-                        autoComplete="username"
-                        autoFocus
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder="e.g. jsmith"
-                        className="w-full bg-brand-cream border border-brand-border rounded-lg
-                                   px-3.5 py-2.5 text-sm text-brand-charcoal placeholder:text-brand-subtext
-                                   focus:outline-none focus:ring-2 focus:ring-brand-yellow/50
-                                   focus:border-brand-yellow transition-colors"
-                      />
-                    </div>
-
-                    {/* Password */}
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor="password" className="text-xs font-semibold text-brand-charcoal uppercase tracking-wide">
-                        Password
-                      </label>
-                      <div className="relative">
-                        <input
-                          id="password"
-                          type={showPw ? "text" : "password"}
-                          autoComplete="current-password"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          placeholder="••••••••"
-                          className="w-full bg-brand-cream border border-brand-border rounded-lg
-                                     px-3.5 py-2.5 pr-10 text-sm text-brand-charcoal placeholder:text-brand-subtext
-                                     focus:outline-none focus:ring-2 focus:ring-brand-yellow/50
-                                     focus:border-brand-yellow transition-colors"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPw((v) => !v)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-muted
-                                     hover:text-brand-charcoal transition-colors text-xs font-medium"
-                          tabIndex={-1}
-                          aria-label={showPw ? "Hide password" : "Show password"}
-                        >
-                          {showPw ? "Hide" : "Show"}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Submit */}
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="mt-1 w-full bg-brand-yellow hover:bg-brand-yellowHover
-                                 text-brand-charcoal font-bold text-sm rounded-lg
-                                 px-4 py-3 transition-colors duration-200
-                                 disabled:opacity-60 disabled:cursor-not-allowed
-                                 flex items-center justify-center gap-2"
-                    >
-                      {loading ? (
-                        <>
-                          <span className="h-4 w-4 rounded-full border-2 border-brand-charcoal/30
-                                           border-t-brand-charcoal animate-spin" />
-                          Signing in…
-                        </>
-                      ) : (
-                        "Sign In"
-                      )}
-                    </button>
-
-                  </form>
-
-                  {/* Help link */}
-                  <div className="text-center">
-                    <button
-                      type="button"
-                      onClick={() => setShowHelp(true)}
-                      className="text-xs text-brand-muted hover:text-brand-charcoal
-                                 underline underline-offset-2 transition-colors"
-                    >
-                      Need help with access or password?
-                    </button>
-                  </div>
-
-                </div>
-              </div>
-
-              {/* Footer note */}
-              <p className="mt-5 text-center text-[11px] text-brand-muted">
-                Authorised personnel only &nbsp;·&nbsp; JuneBank Internal Tools &nbsp;·&nbsp; For academic use only
-              </p>
-
+          <div className="mb-5">
+            <div className="mb-1 flex items-baseline justify-between">
+              <label htmlFor="password" className="font-bold">Password</label>
+              <button
+                type="button"
+                onClick={() => setShowPw((v) => !v)}
+                className={`text-sm ${LINK}`}
+                aria-label={showPw ? "Hide password" : "Show password"}
+              >
+                {showPw ? "Hide" : "Show"}
+              </button>
             </div>
+            <input
+              id="password"
+              type={showPw ? "text" : "password"}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={!!error}
+              aria-describedby={error ? "login-error" : undefined}
+              className={INPUT}
+            />
           </div>
 
-        </div>{/* end z-1 content wrapper */}
-      </div>
-    </>
+          {error && (
+            <p id="login-error" role="alert" className="mb-5 font-bold text-risk-critical">{error}</p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <button
+              type="submit"
+              disabled={loading}
+              className={`bg-brand-yellow px-6 py-3 font-bold hover:bg-brand-yellowHover
+                          disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
+            >
+              {loading ? "Signing in…" : "Sign in"}
+            </button>
+            <button type="button" onClick={() => setShowHelp(true)} className={LINK}>
+              Need help signing in?
+            </button>
+          </div>
+        </form>
+
+        <p className="mt-16 text-sm text-brand-muted">
+          Academic prototype. Do not enter real company data.
+        </p>
+      </main>
+    </div>
   );
 }
