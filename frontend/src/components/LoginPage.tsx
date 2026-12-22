@@ -7,6 +7,7 @@
 
 import { useState, useCallback } from "react";
 import { useAuth } from "@/lib/auth";
+import DitherForest from "@/components/DitherForest";
 import Modal from "@/components/Modal";
 
 const FOCUS = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-charcoal";
@@ -167,6 +168,9 @@ export default function LoginPage() {
           Academic prototype. Do not enter real company data.
         </p>
       </main>
+
+      {/* In flow below the form so it never sits behind text; it shrinks, then hides, when the window is short. */}
+      <DitherForest className="block h-[min(18vh,calc(100vh-570px))] w-full shrink-0 sm:h-[min(28vh,calc(100vh-540px))] [@media(max-height:640px)]:hidden" />
     </div>
   );
 }
