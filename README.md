@@ -1,152 +1,174 @@
-# SME Health Indicator and Evaluator for Loan Decision (SHIELD)
+<div align="center">
 
-> **Final Year Project · For academic use only**
+<img src="frontend/public/landing/hawk.png" width="96" alt="SHIELD hawk logo">
 
-SHIELD is a credit-risk assessment platform that predicts the probability of SME bankruptcy using a Random Forest model trained on 7 financial ratios (experimental; SMOTE 0.5, 80:20 split, 5-fold CV). SHAP provides full explainability for every prediction. 
+# SHIELD
 
----
+**Every loan decision deserves a clear reason.**
 
-## Architecture
+SHIELD scores an SME for financial distress from 7 ratios, shows what drove the score, and drafts advice the loan officer can use.
 
+[See it](#see-it) · [How it works](#how-it-works) · [Results](#results) · [Quick start](#quick-start) · [API](#api)
+
+<img src="docs/images/landing.png" width="820" alt="SHIELD landing page: Every credit decision deserves a clear reason, above a dotted drawing of a random forest">
+
+</div>
+
+## See it
+
+Enter seven ratios, or pick a demo company, and get a verdict with its reasons on one screen.
+
+<img src="docs/images/result.png" width="820" alt="SHIELD result for a sample company: 75.94%, Financially Distressed, with each ratio's effect on the score">
+
+- **A verdict:** Financially Healthy or Financially Distressed, with the model's score
+- **The reasons:** SHAP shows how far each ratio pushed the score up or down
+- **Advice:** an LLM explains the result in plain English, with rule-based text as a backup
+- **A record:** every evaluation is logged and can be exported as a PDF report
+- **Your own dashboard:** loan volume, distressed share and recent evaluations
+
+## How it works
+
+1. **Learn from real companies.** The [Taiwanese Bankruptcy Prediction dataset](https://archive.ics.uci.edu/dataset/572/taiwanese+bankruptcy+prediction) has 6,819 companies. It stands in for Malaysian SMEs, because no public Malaysian dataset was found.
+2. **Keep what an SME can report.** The features were ranked by Information Gain, and the top 20 were checked against the MFRS and MPERS reporting standards. Seven remained.
+3. **Balance and train.** Distressed companies are rare, so SMOTE adds synthetic examples before a Random Forest is trained.
+4. **Explain each score.** SHAP splits the score into one contribution per ratio, and the LLM writes its advice from those numbers.
+
+## Results
+
+On 1,364 companies held out from training:
+
+| | |
+|---|---|
+| Distressed companies caught | **34 of 44 (77.3%)** |
+| Healthy companies wrongly flagged | 107 of 1,320 (8.1%) |
+
+The model favours catching distress over avoiding false alarms, so about 1 in 4 flagged companies is truly distressed. The same held-out set was used to choose the final model, so expect 77.3% to be slightly optimistic.
+
+> The score ranks risk. It is not a calibrated probability of default, even where the app labels it that way.
+
+## Quick start
+
+You need [Python](https://www.python.org/downloads/) 3.11 or 3.12, [Node.js](https://nodejs.org) 18.17 or newer, [Docker Desktop](https://www.docker.com/products/docker-desktop) and [Git](https://git-scm.com/downloads). The commands below are for Windows Command Prompt.
+
+**1. Get the code and start the database.**
+
+```bat
+git clone https://github.com/Etticx/SHIELD.git
+cd SHIELD
+docker compose up -d
 ```
-SHIELD/
-├── backend/                    # FastAPI prediction API
-│   ├── main.py                 # Endpoints: GET /health  POST /ratios-predict  GET /logs
-│   ├── config.py               # pydantic-settings config (reads .env)
-│   ├── run.py                  # Uvicorn launcher
-│   ├── requirements.txt        # Pinned Python dependencies
-│   └── .env.example            # Copy → .env and fill in values
-│
-├── frontend/                   # Next.js 14 dashboard (JuneBank theme)
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── layout.tsx      # Root layout, Inter font, metadata
-│   │   │   ├── page.tsx        # 3-column dashboard page
-│   │   │   └── globals.css     # Tailwind base + component classes
-│   │   ├── components/
-│   │   │   ├── AccountingInputForm.tsx  # 7-ratio input form
-│   │   │   ├── RiskGauge.tsx   # Recharts RadialBar + confidence breakdown
-│   │   │   ├── ShapChart.tsx   # Recharts horizontal BarChart (waterfall-style)
-│   │   │   └── AdvisoryReport.tsx  # Structured AI advisory text
-│   │   └── lib/
-│   │       ├── api.ts          # Typed fetch wrappers for /ratios-predict & /logs
-│   │       ├── types.ts        # TypeScript interfaces mirroring Pydantic models
-│   │       └── accounting-inputs.ts  # 7-ratio fields + readiness checks
-│   ├── tailwind.config.ts      # JuneBank colour palette (#FFD100, #0e1117 …)
-│   ├── next.config.ts          # Rewrites /api/* → FastAPI (no CORS in dev)
-│   └── package.json
-│
-├── model/
-│   └── RandomForest_7Features_8020_CV5_SMOTE050.joblib  # Random Forest (SMOTE 0.50, 80:20 + CV5)
-│
-├── data/                       # Processed train/test CSVs
-├── notebooks/                  # EDA & model development notebooks
-└── reports/                    # Evaluation charts
-```
 
----
+**2. Start the backend.**
 
-## Quick Start
-
-### 1 · Backend (FastAPI)
-
-```bash
+```bat
 cd backend
-
-# Create and activate a virtual environment
 python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # macOS / Linux
-
-# Install dependencies
+venv\Scripts\activate
 pip install -r requirements.txt
-
-# Copy and configure environment
-copy .env.example .env         # Windows
-# cp .env.example .env         # macOS / Linux
-# Edit .env: set MODEL_PATH, CORS_ORIGINS, PORT as needed
-
-# Start the server
-python run.py
-# → API running at http://localhost:8000
-# → Docs at    http://localhost:8000/docs
+copy .env.example .env
 ```
 
-### 2 · Frontend (Next.js)
+Open `backend\.env` and set the database address:
 
-```bash
+```ini
+DATABASE_URL=postgresql+asyncpg://shield:shield@localhost:5400/shield_db
+```
+
+Then run it:
+
+```bat
+python run.py
+```
+
+**3. Start the frontend** in a second terminal, from the `SHIELD` folder.
+
+```bat
 cd frontend
-
 npm install
 npm run dev
-# → Dashboard at http://localhost:3000
 ```
 
----
+**4. Open http://localhost:5000** and sign in with `analyst` / `junebank1`. Pick a demo profile to try it without your own numbers.
 
-## API Reference
+> On macOS or Linux, use `source venv/bin/activate` and `cp` instead of `copy`. The [full setup guide](SETUP_AND_RUN.txt) has a macOS walkthrough and fixes for common errors.
 
-| Method | Endpoint     | Description                                        |
-|--------|--------------|----------------------------------------------------|
-| GET    | `/health`    | Returns model/explainer load status                |
-| POST   | `/ratios-predict` | Accepts 7 ratios (0–1), returns risk score + SHAP + advisory |
-| POST   | `/experimental/accounting-predict` | Accepts 5 raw accounting figures, returns the raw model score |
-| GET    | `/logs`      | Past evaluations, newest first                     |
+## Settings
 
-### POST `/ratios-predict` — example request body
+All optional, in `backend/.env`:
+
+| Setting | What it does | If empty |
+|---|---|---|
+| `DATABASE_URL` | Saves evaluations for Logs and Dashboard | Scoring works, but nothing is saved |
+| `GROQ_API_KEY` | Turns on LLM advice, with a key from [Groq](https://console.groq.com) | Uses rule-based advice |
+| `API_KEY` | Protects the scoring and logs endpoints | They stay open |
+
+If you set `API_KEY`, put the same value in `frontend/.env.local` as `NEXT_PUBLIC_SHIELD_API_KEY`.
+
+## API
+
+The backend runs at `http://localhost:8000`, with interactive docs at [`/docs`](http://localhost:8000/docs).
+
+| Method | Endpoint | What it does |
+|---|---|---|
+| `GET` | `/health` | Shows whether the model, SHAP and LLM are ready |
+| `POST` | `/ratios-predict` | Scores 7 ratios and returns the verdict, SHAP values and advice |
+| `GET` | `/logs` | Lists past evaluations, newest first |
+
+<details>
+<summary>Example request</summary>
+
+Each ratio is a dataset-scaled value from 0 to 1, not a raw accounting ratio.
 
 ```json
 {
   "meta": {
-    "company_name": "Syarikat ABC Sdn Bhd",
-    "ssm_number": "1234567-A",
-    "loan_amount": 500000,
+    "company_name": "Contoh Trading Sdn Bhd",
+    "ssm_number": "0000000-X",
+    "loan_amount": 450000,
     "evaluator": "analyst"
   },
   "financials": {
-    "net_income_to_stockholders_equity": 0.84,
-    "net_income_to_total_assets": 0.79,
-    "retained_earnings_to_total_assets": 0.93,
-    "debt_ratio_percent": 0.16,
-    "net_worth_assets": 0.84,
-    "equity_to_liability": 0.02,
-    "liability_to_equity": 0.28
+    "net_income_to_stockholders_equity": 0.832,
+    "net_income_to_total_assets": 0.6855,
+    "retained_earnings_to_total_assets": 0.8875,
+    "debt_ratio_percent": 0.1084,
+    "net_worth_assets": 0.8916,
+    "equity_to_liability": 0.0348,
+    "liability_to_equity": 0.2786
   }
 }
 ```
 
-### POST `/ratios-predict` — example response
+It returns `"classification": "Financially Distressed"` with a `probability` of about 0.76.
 
-```json
-{
-  "probability": 0.042,
-  "probability_pct": 4.2,
-  "classification": "Financially Healthy",
-  "is_high_risk": false,
-  "shap_base_value": 0.333029,
-  "shap_features": [
-    { "label": "Debt ratio %", "value": 0.1114, "shap_value": -0.0712, "direction": "protective" },
-    ...
-  ],
-  "advisory": {
-    "tone": "Financially Healthy. The model does not predict financial distress...",
-    "tone_level": "low",
-    "risk_drivers": [],
-    "protective_factors": [{ "label": "Net worth/Assets", "shap_value": -0.0654 }],
-    "recommendation": "The financial profile supports a favourable loan consideration..."
-  }
-}
+</details>
+
+## Under the hood
+
+| Part | Built with |
+|---|---|
+| Model | scikit-learn Random Forest, SMOTE, SHAP |
+| Backend | FastAPI, SQLAlchemy, PostgreSQL |
+| Frontend | Next.js, React, TypeScript, Tailwind CSS, Recharts |
+| Advice | Groq, running `openai/gpt-oss-120b` |
+
+```
+backend/     API, scoring, SHAP and advice
+frontend/    Landing page and web app
+model/       Trained models
+data/        Dataset and train/test splits
+notebooks/   Model experiments
+reports/     Results and analysis
 ```
 
----
+Run the backend tests from `backend`, with the virtual environment active:
 
-## Tech Stack
+```bat
+python -m unittest discover -s tests
+```
 
-| Layer      | Technology                                      |
-|------------|-------------------------------------------------|
-| ML Model   | Random Forest · SHAP 0.45 · Joblib              |
-| Backend    | FastAPI 0.111 · Uvicorn · Pydantic v2           |
-| Frontend   | Next.js 14 · React 18 · TypeScript              |
-| Styling    | Tailwind CSS 3.4 · JuneBank dark theme          |
-| Charts     | Recharts 2.12 (RadialBar + BarChart)            |
+## About
 
+A final-year project by Alif Asyraf, Intelligent Systems Engineering, Universiti Teknologi MARA.
+
+For academic use only, not for real lending decisions. JuneBank is a fictional bank. The demo login is part of the source code, so don't put this online or enter real company data as it is.
