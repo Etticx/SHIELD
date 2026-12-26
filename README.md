@@ -28,7 +28,7 @@ Enter seven ratios, or pick a demo company, and get a verdict with its reasons o
 
 ## How it works
 
-1. **Learn from real companies.** The [Taiwanese Bankruptcy Prediction dataset](https://archive.ics.uci.edu/dataset/572/taiwanese+bankruptcy+prediction) has 6,819 companies. It stands in for Malaysian SMEs, because no public Malaysian dataset was found.
+1. **Learn from real companies.** The model learns from a public bankruptcy dataset of 6,819 companies. It stands in for Malaysian SMEs, because no public Malaysian dataset was found.
 2. **Keep what an SME can report.** The features were ranked by Information Gain, and the top 20 were checked against the MFRS and MPERS reporting standards. Seven remained.
 3. **Balance and train.** Distressed companies are rare, so SMOTE adds synthetic examples before a Random Forest is trained.
 4. **Explain each score.** SHAP splits the score into one contribution per ratio, and the LLM writes its advice from those numbers.
